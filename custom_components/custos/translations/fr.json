@@ -1,0 +1,104 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Connexion à Custos",
+        "description": "Créez un jeton personnel dans Custos : Profil → Assistant IA. La portée « lecture seule » suffit.",
+        "data": {
+          "url": "Adresse de Custos",
+          "fallback_url": "Adresse de secours (facultatif)",
+          "token": "Jeton personnel",
+          "verify_ssl": "Vérifier le certificat SSL"
+        },
+        "data_description": {
+          "url": "Essayée en premier. Mettez l'adresse locale si vous en avez une.",
+          "fallback_url": "Utilisée quand la première ne répond pas, par exemple l'adresse publique.",
+          "token": "Commence par cst_",
+          "verify_ssl": "À décocher seulement pour un certificat auto-signé sur votre réseau local."
+        }
+      },
+      "vehicles": {
+        "title": "Véhicules à suivre",
+        "data": { "vehicles": "Véhicules" }
+      },
+      "reauth_confirm": {
+        "title": "Jeton refusé",
+        "description": "Custos ne reconnaît plus le jeton. Créez-en un nouveau dans Profil → Assistant IA.",
+        "data": { "token": "Jeton personnel" }
+      },
+      "reconfigure": {
+        "title": "Adresses de Custos",
+        "data": {
+          "url": "Adresse de Custos",
+          "fallback_url": "Adresse de secours (facultatif)",
+          "verify_ssl": "Vérifier le certificat SSL"
+        },
+        "data_description": {
+          "url": "Essayée en premier. Mettez l'adresse locale si vous en avez une.",
+          "fallback_url": "Utilisée quand la première ne répond pas, par exemple l'adresse publique.",
+          "verify_ssl": "À décocher seulement pour un certificat auto-signé sur votre réseau local."
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Custos ne répond pas à cette adresse",
+      "invalid_url": "Adresse invalide : elle doit commencer par http:// ou https://",
+      "not_custos": "Cette adresse répond, mais pas comme Custos. Vérifiez-la, ainsi que http ou https.",
+      "invalid_auth": "Jeton inconnu ou révoqué",
+      "forbidden": "Accès refusé : compte bloqué ou compte de démonstration",
+      "rate_limited": "Trop de requêtes, réessayez dans une minute",
+      "no_vehicles": "Ce compte n'a aucun véhicule actif",
+      "select_vehicle": "Choisissez au moins un véhicule",
+      "unknown": "Erreur inattendue"
+    },
+    "abort": {
+      "already_configured": "Ce compte Custos est déjà configuré",
+      "reauth_successful": "Le jeton a été remplacé",
+      "reconfigure_successful": "Les adresses ont été modifiées",
+      "wrong_account": "Ce jeton appartient à un autre compte Custos"
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Options de Custos",
+        "data": {
+          "vehicles": "Véhicules à suivre",
+          "scan_interval": "Intervalle entre deux lectures"
+        },
+        "data_description": {
+          "vehicles": "Décocher un véhicule supprime son appareil et ses entités."
+        }
+      }
+    },
+    "error": { "select_vehicle": "Choisissez au moins un véhicule" },
+    "abort": { "not_loaded": "Custos n'est pas connecté : réessayez une fois la connexion rétablie" }
+  },
+  "entity": {
+    "binary_sensor": {
+      "schedule_overdue": { "name": "Échéance en retard" }
+    },
+    "sensor": {
+      "mileage": { "name": "Kilométrage" },
+      "expenses_month": { "name": "Dépenses du mois" },
+      "cost_month": { "name": "Coût total sur 1 mois" },
+      "cost_year": { "name": "Coût total sur 12 mois" },
+      "energy_cost_year": { "name": "Énergie sur 12 mois" },
+      "maintenance_cost_year": { "name": "Entretien sur 12 mois" },
+      "insurance_cost_year": { "name": "Assurance sur 12 mois" },
+      "finance_cost_year": { "name": "Financement sur 12 mois" },
+      "subscription_cost_year": { "name": "Abonnements sur 12 mois" },
+      "cost_per_km": { "name": "Coût au km" },
+      "distance_year": { "name": "Distance sur 12 mois" },
+      "fuel_year": { "name": "Carburant sur 12 mois" },
+      "fuel_price": { "name": "Prix moyen du litre" },
+      "charge_year": { "name": "Recharge sur 12 mois" },
+      "charge_price": { "name": "Prix moyen du kWh" },
+      "electric_consumption": { "name": "Consommation électrique" },
+      "next_schedule": { "name": "Prochaine échéance" },
+      "next_schedule_date": { "name": "Date de la prochaine échéance" },
+      "schedules_overdue": { "name": "Échéances en retard", "unit_of_measurement": "échéances" },
+      "schedules_soon": { "name": "Échéances proches", "unit_of_measurement": "échéances" }
+    }
+  }
+}

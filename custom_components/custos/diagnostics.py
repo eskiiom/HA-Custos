@@ -1,0 +1,43 @@
+"""Diagnostics, sans jeton, adresse, identité du véhicule ni montant."""
+
+from __future__ import annotations
+
+from typing import Any
+
+from homeassistant.components.diagnostics import async_redact_data
+from homeassistant.const import CONF_TOKEN, CONF_URL
+from homeassistant.core import HomeAssistant
+
+from .const import CONF_FALLBACK_URL, CONF_VEHICLES
+from .coordinator import CustosConfigEntry
+
+TO_REDACT = {
+    CONF_TOKEN, CONF_URL, CONF_FALLBACK_URL, CONF_VEHICLES,
+    "id", "ownerId", "immat", "vin", "photoUrl", "label",
+    "dateAchat", "dateRevente", "prixAchat", "prixCatalogue", "prixRevente",
+    "byComposante", "precedent", "totalPeriode", "coutParKm", "rembourse",
+}  # fmt: skip
+
+
+async def async_get_config_entry_diagnostics(
+    hass: HomeAssistant, entry: CustosConfigEntry
+) -> dict[str, Any]:
+    """Contenu du fichier de diagnostics."""
+    coordinator = entry.runtime_data
+    return async_redact_data(
+        {
+            "data": dict(entry.data),
+            "options": dict(entry.options),
+            "last_update_success": coordinator.last_update_success,
+            "followed": [
+                {
+                    "vehicle": data.vehicle,
+                    "year": data.year,
+                    "month": data.month,
+                    "schedules": [s.as_dict() for s in data.schedules],
+                }
+                for data in coordinator.data.values()
+            ],
+        },
+        TO_REDACT,
+    )

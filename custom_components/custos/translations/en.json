@@ -1,0 +1,104 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Connect to Custos",
+        "description": "Create a personal token in Custos: Profile → AI assistant. The read-only scope is enough.",
+        "data": {
+          "url": "Custos address",
+          "fallback_url": "Fallback address (optional)",
+          "token": "Personal token",
+          "verify_ssl": "Verify SSL certificate"
+        },
+        "data_description": {
+          "url": "Tried first. Use the local address if you have one.",
+          "fallback_url": "Used when the first one does not answer, for example the public address.",
+          "token": "Starts with cst_",
+          "verify_ssl": "Only turn off for a self-signed certificate on your local network."
+        }
+      },
+      "vehicles": {
+        "title": "Vehicles to follow",
+        "data": { "vehicles": "Vehicles" }
+      },
+      "reauth_confirm": {
+        "title": "Token rejected",
+        "description": "Custos no longer accepts the token. Create a new one in Profile → AI assistant.",
+        "data": { "token": "Personal token" }
+      },
+      "reconfigure": {
+        "title": "Custos addresses",
+        "data": {
+          "url": "Custos address",
+          "fallback_url": "Fallback address (optional)",
+          "verify_ssl": "Verify SSL certificate"
+        },
+        "data_description": {
+          "url": "Tried first. Use the local address if you have one.",
+          "fallback_url": "Used when the first one does not answer, for example the public address.",
+          "verify_ssl": "Only turn off for a self-signed certificate on your local network."
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Custos does not answer at this address",
+      "invalid_url": "Invalid address: it must start with http:// or https://",
+      "not_custos": "This address answers, but not like Custos. Check it, including http or https.",
+      "invalid_auth": "Unknown or revoked token",
+      "forbidden": "Access denied: blocked account or demo account",
+      "rate_limited": "Too many requests, try again in a minute",
+      "no_vehicles": "This account has no active vehicle",
+      "select_vehicle": "Select at least one vehicle",
+      "unknown": "Unexpected error"
+    },
+    "abort": {
+      "already_configured": "This Custos account is already configured",
+      "reauth_successful": "The token was replaced",
+      "reconfigure_successful": "The addresses were changed",
+      "wrong_account": "This token belongs to another Custos account"
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Custos options",
+        "data": {
+          "vehicles": "Vehicles to follow",
+          "scan_interval": "Time between two updates"
+        },
+        "data_description": {
+          "vehicles": "Unselecting a vehicle removes its device and entities."
+        }
+      }
+    },
+    "error": { "select_vehicle": "Select at least one vehicle" },
+    "abort": { "not_loaded": "Custos is not connected: try again once the connection is back" }
+  },
+  "entity": {
+    "binary_sensor": {
+      "schedule_overdue": { "name": "Schedule overdue" }
+    },
+    "sensor": {
+      "mileage": { "name": "Mileage" },
+      "expenses_month": { "name": "Expenses this month" },
+      "cost_month": { "name": "Total cost over 1 month" },
+      "cost_year": { "name": "Total cost over 12 months" },
+      "energy_cost_year": { "name": "Energy over 12 months" },
+      "maintenance_cost_year": { "name": "Maintenance over 12 months" },
+      "insurance_cost_year": { "name": "Insurance over 12 months" },
+      "finance_cost_year": { "name": "Financing over 12 months" },
+      "subscription_cost_year": { "name": "Subscriptions over 12 months" },
+      "cost_per_km": { "name": "Cost per km" },
+      "distance_year": { "name": "Distance over 12 months" },
+      "fuel_year": { "name": "Fuel over 12 months" },
+      "fuel_price": { "name": "Average fuel price" },
+      "charge_year": { "name": "Charging over 12 months" },
+      "charge_price": { "name": "Average kWh price" },
+      "electric_consumption": { "name": "Electric consumption" },
+      "next_schedule": { "name": "Next schedule" },
+      "next_schedule_date": { "name": "Next schedule date" },
+      "schedules_overdue": { "name": "Overdue schedules", "unit_of_measurement": "schedules" },
+      "schedules_soon": { "name": "Upcoming schedules", "unit_of_measurement": "schedules" }
+    }
+  }
+}

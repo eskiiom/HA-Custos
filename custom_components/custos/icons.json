@@ -1,0 +1,29 @@
+{
+  "entity": {
+    "binary_sensor": {
+      "schedule_overdue": { "default": "mdi:calendar-check", "state": { "on": "mdi:calendar-alert" } }
+    },
+    "sensor": {
+      "mileage": { "default": "mdi:counter" },
+      "expenses_month": { "default": "mdi:cash-register" },
+      "cost_month": { "default": "mdi:cash" },
+      "cost_year": { "default": "mdi:cash-multiple" },
+      "energy_cost_year": { "default": "mdi:gas-station" },
+      "maintenance_cost_year": { "default": "mdi:car-wrench" },
+      "insurance_cost_year": { "default": "mdi:shield-car" },
+      "finance_cost_year": { "default": "mdi:bank" },
+      "subscription_cost_year": { "default": "mdi:card-account-details" },
+      "cost_per_km": { "default": "mdi:map-marker-distance" },
+      "distance_year": { "default": "mdi:road-variant" },
+      "fuel_year": { "default": "mdi:fuel" },
+      "fuel_price": { "default": "mdi:gas-station" },
+      "charge_year": { "default": "mdi:ev-station" },
+      "charge_price": { "default": "mdi:ev-plug-type2" },
+      "electric_consumption": { "default": "mdi:car-electric" },
+      "next_schedule": { "default": "mdi:wrench-clock" },
+      "next_schedule_date": { "default": "mdi:calendar-clock" },
+      "schedules_overdue": { "default": "mdi:calendar-alert" },
+      "schedules_soon": { "default": "mdi:calendar-clock" }
+    }
+  }
+}

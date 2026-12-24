@@ -1,0 +1,76 @@
+# Récapitulatif d'un véhicule : vue à coller dans un tableau de bord
+# (Modifier le tableau de bord → ⋮ → Éditeur de configuration, sous « views: »).
+#
+# Remplacez « ds_ds7_crossback » par le nom de votre véhicule. Les identifiants
+# ci-dessous sont ceux d'un Home Assistant en français : vérifiez-les sur la page
+# de l'appareil. Retirez les lignes sans objet pour votre motorisation.
+- title: Véhicule
+  path: vehicule
+  icon: mdi:car
+  type: sections
+  max_columns: 3
+  sections:
+    - type: grid
+      cards:
+        - type: heading
+          heading: En bref
+          icon: mdi:car
+        - type: tile
+          entity: sensor.ds_ds7_crossback_kilometrage
+          name: Kilométrage
+        - type: tile
+          entity: sensor.ds_ds7_crossback_cout_au_km
+          name: Coût au km
+        - type: tile
+          entity: sensor.ds_ds7_crossback_depenses_du_mois
+          name: Dépenses du mois
+        - type: tile
+          entity: sensor.ds_ds7_crossback_cout_total_sur_12_mois
+          name: Coût sur 12 mois
+
+    - type: grid
+      cards:
+        - type: heading
+          heading: Coûts sur 12 mois
+          icon: mdi:cash-multiple
+        - type: entities
+          entities:
+            - entity: sensor.ds_ds7_crossback_energie_sur_12_mois
+              name: Énergie
+            - entity: sensor.ds_ds7_crossback_entretien_sur_12_mois
+              name: Entretien
+            - entity: sensor.ds_ds7_crossback_assurance_sur_12_mois
+              name: Assurance
+            - entity: sensor.ds_ds7_crossback_financement_sur_12_mois
+              name: Financement
+            - entity: sensor.ds_ds7_crossback_abonnements_sur_12_mois
+              name: Abonnements
+
+    - type: grid
+      cards:
+        - type: heading
+          heading: Échéances
+          icon: mdi:wrench-clock
+        - type: tile
+          entity: binary_sensor.ds_ds7_crossback_echeance_en_retard
+          name: Retard
+        - type: tile
+          entity: sensor.ds_ds7_crossback_date_de_la_prochaine_echeance
+          name: Prochaine date
+        - type: markdown
+          content: >-
+            {% set rows = state_attr('sensor.ds_ds7_crossback_prochaine_echeance',
+            'schedules') or [] %}
+
+            {% for s in rows %}
+
+            - {{ {'overdue': '🔴', 'soon': '🟠'}.get(s.status, '🟢') }}
+            **{{ s.label }}**{% if s.due_date %} · {{
+            as_datetime(s.due_date).strftime('%d/%m/%Y') }}{% endif %}{% if
+            s.due_km %} · {{ s.due_km }} km{% endif %}
+
+            {% else %}
+
+            Aucune échéance.
+
+            {% endfor %}
