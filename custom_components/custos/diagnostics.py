@@ -8,7 +8,12 @@ from homeassistant.components.diagnostics import async_redact_data
 from homeassistant.const import CONF_TOKEN, CONF_URL, CONF_WEBHOOK_ID
 from homeassistant.core import HomeAssistant
 
-from .const import CONF_FALLBACK_URL, CONF_VEHICLES, CONF_WEBHOOK_SECRET
+from .const import (
+    CONF_CHARGING,
+    CONF_FALLBACK_URL,
+    CONF_VEHICLES,
+    CONF_WEBHOOK_SECRET,
+)
 from .coordinator import CustosConfigEntry
 
 TO_REDACT = {
@@ -28,7 +33,11 @@ async def async_get_config_entry_diagnostics(
     return async_redact_data(
         {
             "data": dict(entry.data),
-            "options": dict(entry.options),
+            "options": {
+                **entry.options,
+                # Sans les clés, qui identifient les véhicules
+                CONF_CHARGING: list(entry.options.get(CONF_CHARGING, {}).values()),
+            },
             "last_update_success": coordinator.last_update_success,
             "followed": [
                 {

@@ -24,7 +24,7 @@ from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 from homeassistant.util import dt as dt_util
 
 from .coordinator import CustosConfigEntry, VehicleData
-from .entity import CustosEntity, add_vehicle_entities
+from .entity import ChargingEntity, CustosEntity, add_vehicle_entities
 from .schedules import OVERDUE, SOON
 
 PARALLEL_UPDATES = 0
@@ -36,14 +36,6 @@ def _full_stats(data: VehicleData) -> bool:
 
 def _any_stats(data: VehicleData) -> bool:
     return data.permissions.get("statsLevel") in ("full", "aggregate")
-
-
-def _burns_fuel(data: VehicleData) -> bool:
-    return data.vehicle.get("motorisation") != "electrique"
-
-
-def _charges(data: VehicleData) -> bool:
-    return not _burns_fuel(data) or bool(data.vehicle.get("rechargeable"))
 
 
 def _sees_schedules(data: VehicleData) -> bool:
@@ -155,7 +147,7 @@ SENSORS: tuple[CustosSensorDescription, ...] = (
         native_unit_of_measurement=UnitOfVolume.LITERS,
         suggested_display_precision=0,
         value=_conso("carburantL"),
-        exists=lambda data: _any_stats(data) and _burns_fuel(data),
+        exists=lambda data: _any_stats(data) and data.burns_fuel,
     ),
     CustosSensorDescription(
         key="fuel_price",
@@ -164,7 +156,7 @@ SENSORS: tuple[CustosSensorDescription, ...] = (
         currency_unit="{}/L",
         suggested_display_precision=3,
         value=_conso("prixMoyenCarburantL"),
-        exists=lambda data: _full_stats(data) and _burns_fuel(data),
+        exists=lambda data: _full_stats(data) and data.burns_fuel,
     ),
     CustosSensorDescription(
         key="charge_year",
@@ -174,7 +166,7 @@ SENSORS: tuple[CustosSensorDescription, ...] = (
         native_unit_of_measurement=UnitOfEnergy.KILO_WATT_HOUR,
         suggested_display_precision=0,
         value=_conso("rechargeKwh"),
-        exists=lambda data: _any_stats(data) and _charges(data),
+        exists=lambda data: _any_stats(data) and data.charges,
     ),
     CustosSensorDescription(
         key="charge_price",
@@ -183,7 +175,7 @@ SENSORS: tuple[CustosSensorDescription, ...] = (
         currency_unit="{}/kWh",
         suggested_display_precision=4,
         value=_conso("prixMoyenKwh"),
-        exists=lambda data: _full_stats(data) and _charges(data),
+        exists=lambda data: _full_stats(data) and data.charges,
     ),
     CustosSensorDescription(
         key="electric_consumption",
@@ -194,7 +186,7 @@ SENSORS: tuple[CustosSensorDescription, ...] = (
         suggested_display_precision=1,
         value=lambda data: (_conso("electrique")(data) or {}).get("kwh100"),
         # Custos ne la calcule que pour les hybrides rechargeables
-        exists=lambda data: _any_stats(data) and _charges(data) and _burns_fuel(data),
+        exists=lambda data: _any_stats(data) and data.charges and data.burns_fuel,
     ),
     CustosSensorDescription(
         key="next_schedule_date",
@@ -226,6 +218,25 @@ NEXT_SCHEDULE = CustosSensorDescription(
     exists=_sees_schedules,
 )
 
+CHARGING_ENERGY = SensorEntityDescription(
+    key="home_charging_energy",
+    translation_key="home_charging_energy",
+    device_class=SensorDeviceClass.ENERGY,
+    state_class=SensorStateClass.TOTAL,
+    native_unit_of_measurement=UnitOfEnergy.KILO_WATT_HOUR,
+    suggested_display_precision=1,
+)
+CHARGING_COST = SensorEntityDescription(
+    key="home_charging_cost",
+    translation_key="home_charging_cost",
+    device_class=SensorDeviceClass.MONETARY,
+    state_class=SensorStateClass.TOTAL,
+    suggested_display_precision=2,
+)
+PENDING_CHARGES = SensorEntityDescription(
+    key="pending_charges", translation_key="pending_charges"
+)
+
 
 async def async_setup_entry(
     hass: HomeAssistant,
@@ -241,6 +252,10 @@ async def async_setup_entry(
                 yield CustosSensor(coordinator, vehicle_id, description)
         if NEXT_SCHEDULE.exists(data):
             yield CustosNextSchedule(coordinator, vehicle_id, NEXT_SCHEDULE)
+        if vehicle_id in coordinator.charging.vehicles:
+            yield HomeChargingEnergy(coordinator, vehicle_id, CHARGING_ENERGY)
+            yield HomeChargingCost(coordinator, vehicle_id, CHARGING_COST)
+            yield PendingCharges(coordinator, vehicle_id, PENDING_CHARGES)
 
     add_vehicle_entities(entry, async_add_entities, build)
 
@@ -287,3 +302,60 @@ class CustosNextSchedule(CustosSensor):
             else {}
         )
         return {**first, "schedules": rows}
+
+
+class HomeChargingEnergy(ChargingEntity, SensorEntity):
+    """Énergie de la période en cours, pas encore envoyée."""
+
+    @property
+    def native_value(self) -> float:
+        """Total de la période."""
+        bucket = self.charging.ledger.bucket
+        return round(bucket.kwh, 3) if bucket else 0
+
+    @property
+    def last_reset(self) -> datetime | None:
+        """Première consommation de la période."""
+        bucket = self.charging.ledger.bucket
+        return dt_util.utc_from_timestamp(bucket.start) if bucket else None
+
+
+class HomeChargingCost(HomeChargingEnergy):
+    """Coût de la période en cours."""
+
+    @property
+    def native_value(self) -> float:
+        """Total de la période."""
+        bucket = self.charging.ledger.bucket
+        return round(bucket.cost, 2) if bucket else 0
+
+    @property
+    def native_unit_of_measurement(self) -> str:
+        """Devise du véhicule."""
+        return self.currency
+
+
+class PendingCharges(ChargingEntity, SensorEntity):
+    """Dépenses qui n'ont pas encore été enregistrées par Custos."""
+
+    _unrecorded_attributes = frozenset({"charges"})
+
+    @property
+    def native_value(self) -> int:
+        """Nombre de dépenses."""
+        return len(self.charging.ledger.pending)
+
+    @property
+    def extra_state_attributes(self) -> dict[str, Any]:
+        """Détail."""
+        return {
+            "charges": [
+                {
+                    "date": charge.date,
+                    "energy": charge.kwh,
+                    "amount": charge.cost,
+                    "status": charge.status,
+                }
+                for charge in self.charging.ledger.pending
+            ]
+        }

@@ -14,7 +14,13 @@ import yaml
 
 from custom_components.custos.binary_sensor import DESCRIPTION
 from custom_components.custos.diagnostics import async_get_config_entry_diagnostics
-from custom_components.custos.sensor import NEXT_SCHEDULE, SENSORS
+from custom_components.custos.sensor import (
+    CHARGING_COST,
+    CHARGING_ENERGY,
+    NEXT_SCHEDULE,
+    PENDING_CHARGES,
+    SENSORS,
+)
 
 from .conftest import (
     CAR,
@@ -197,7 +203,16 @@ def test_translations_match() -> None:
         for lang in ("fr", "en")
     )
     assert keys(french) == keys(english)
-    assert set(french["entity"]["sensor"]) == {d.key for d in (*SENSORS, NEXT_SCHEDULE)}
+    assert set(french["entity"]["sensor"]) == {
+        d.key
+        for d in (
+            *SENSORS,
+            NEXT_SCHEDULE,
+            CHARGING_ENERGY,
+            CHARGING_COST,
+            PENDING_CHARGES,
+        )
+    }
     assert set(french["entity"]["binary_sensor"]) == {DESCRIPTION.key}
 
 

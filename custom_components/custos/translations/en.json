@@ -66,6 +66,13 @@
     "step": {
       "init": {
         "title": "Custos options",
+        "menu_options": {
+          "general": "Vehicles, updates and events",
+          "charging": "Home charging"
+        }
+      },
+      "general": {
+        "title": "Vehicles, updates and events",
         "data": {
           "vehicles": "Vehicles to follow",
           "scan_interval": "Time between two updates",
@@ -76,11 +83,60 @@
           "webhook_secret": "Starts with whsec_. Clear this field to stop receiving events."
         },
         "description": "To be notified of changes right away, create a webhook in Custos (Profile → API and webhooks) with one of these addresses, then paste the secret it shows here:\n\n{urls}"
+      },
+      "charging": {
+        "title": "Home charging",
+        "data": {
+          "vehicle": "Vehicle"
+        }
+      },
+      "charging_settings": {
+        "title": "Home charging",
+        "description": "{vehicle}: the energy measured by Home Assistant is grouped, then sent to Custos as a \"Charging\" expense. Only future consumption is counted. Stop entering these charges by hand, or they will be counted twice.",
+        "data": {
+          "energy_entity": "Energy meter",
+          "grouping": "One expense",
+          "automatic": "Send without review",
+          "tariff": "Rate"
+        },
+        "data_description": {
+          "energy_entity": "Meter used only to charge this vehicle (plug or wall box). Clear this field to stop tracking.",
+          "automatic": "Otherwise, Home Assistant asks you to review each expense in Settings → Repairs."
+        }
+      },
+      "charging_fixed": {
+        "title": "Fixed price",
+        "data": {
+          "price": "Price per kWh ({currency})"
+        }
+      },
+      "charging_peak": {
+        "title": "Peak / off-peak",
+        "data": {
+          "peak_price": "Peak price per kWh ({currency})",
+          "off_peak_price": "Off-peak price per kWh ({currency})",
+          "off_peak_periods": "Off-peak hours"
+        },
+        "data_description": {
+          "off_peak_periods": "Separated by commas, for example 22:30-06:30, 12:00-14:00"
+        }
+      },
+      "charging_entity": {
+        "title": "Price from an entity",
+        "data": {
+          "price_entity": "Price entity"
+        },
+        "data_description": {
+          "price_entity": "Its value must be the price per kWh in {currency}."
+        }
       }
     },
     "error": {
       "select_vehicle": "Select at least one vehicle",
-      "invalid_secret": "The secret must start with whsec_"
+      "invalid_secret": "The secret must start with whsec_",
+      "own_entity": "Select the meter of the plug or wall box, not a Custos entity",
+      "not_energy": "This entity does not measure energy (kWh, Wh…)",
+      "invalid_periods": "Invalid hours: use for example 22:30-06:30, 12:00-14:00"
     },
     "abort": {
       "not_loaded": "Custos is not connected: try again once the connection is back"
@@ -154,6 +210,16 @@
       "schedules_soon": {
         "name": "Upcoming schedules",
         "unit_of_measurement": "schedules"
+      },
+      "home_charging_energy": {
+        "name": "Current home charging"
+      },
+      "home_charging_cost": {
+        "name": "Current home charging cost"
+      },
+      "pending_charges": {
+        "name": "Charges to send",
+        "unit_of_measurement": "charges"
       }
     },
     "event": {
@@ -202,6 +268,11 @@
             "name": "Details"
           }
         }
+      }
+    },
+    "button": {
+      "send_charges": {
+        "name": "Send charges"
       }
     }
   },
@@ -343,6 +414,20 @@
         "domicile": "At home",
         "publique": "Public charger"
       }
+    },
+    "grouping": {
+      "options": {
+        "month": "Per month",
+        "week": "Per week",
+        "charge": "Per charge"
+      }
+    },
+    "tariff": {
+      "options": {
+        "fixed": "Fixed price",
+        "peak": "Peak / off-peak",
+        "entity": "Price from an entity"
+      }
     }
   },
   "exceptions": {
@@ -393,6 +478,71 @@
     },
     "schedule_ambiguous": {
       "message": "Several schedules have this name. Use the ID: {ids}"
+    },
+    "charging_postponed": {
+      "message": "Custos does not answer: sending will resume automatically"
+    }
+  },
+  "issues": {
+    "charging_waiting": {
+      "title": "Charges to review ({vehicle})",
+      "fix_flow": {
+        "step": {
+          "init": {
+            "title": "Charges to review ({vehicle})",
+            "description": "These charges are ready to be recorded in Custos for {vehicle}:\n\n{charges}",
+            "menu_options": {
+              "send": "Send to Custos",
+              "discard": "Do not send"
+            }
+          }
+        },
+        "abort": {
+          "not_loaded": "Custos is not connected: try again later",
+          "rejected": "Custos refused the charge: {message}",
+          "postponed": "Custos does not answer: sending will resume automatically"
+        }
+      }
+    },
+    "charging_refused": {
+      "title": "Charges refused by Custos ({vehicle})",
+      "fix_flow": {
+        "step": {
+          "init": {
+            "title": "Charges refused by Custos ({vehicle})",
+            "description": "Custos refused a charge for {vehicle}: {message}\n\nPending:\n\n{charges}",
+            "menu_options": {
+              "send": "Send to Custos",
+              "discard": "Do not send"
+            }
+          }
+        },
+        "abort": {
+          "not_loaded": "Custos is not connected: try again later",
+          "rejected": "Custos refused the charge: {message}",
+          "postponed": "Custos does not answer: sending will resume automatically"
+        }
+      }
+    },
+    "charging_unconfirmed": {
+      "title": "Charges to check in Custos ({vehicle})",
+      "fix_flow": {
+        "step": {
+          "init": {
+            "title": "Charges to check in Custos ({vehicle})",
+            "description": "Custos did not confirm a charge for {vehicle}. Look for it in Custos: if it is there, select \"Do not send\".\n\n{charges}",
+            "menu_options": {
+              "send": "Send to Custos",
+              "discard": "Do not send"
+            }
+          }
+        },
+        "abort": {
+          "not_loaded": "Custos is not connected: try again later",
+          "rejected": "Custos refused the charge: {message}",
+          "postponed": "Custos does not answer: sending will resume automatically"
+        }
+      }
     }
   }
 }

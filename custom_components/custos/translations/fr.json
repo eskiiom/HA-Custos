@@ -66,6 +66,13 @@
     "step": {
       "init": {
         "title": "Options de Custos",
+        "menu_options": {
+          "general": "Véhicules, lecture et événements",
+          "charging": "Recharges à domicile"
+        }
+      },
+      "general": {
+        "title": "Véhicules, lecture et événements",
         "data": {
           "vehicles": "Véhicules à suivre",
           "scan_interval": "Intervalle entre deux lectures",
@@ -76,11 +83,60 @@
           "webhook_secret": "Commence par whsec_. Videz ce champ pour ne plus recevoir les événements."
         },
         "description": "Pour être prévenu tout de suite des changements, créez un webhook dans Custos (Profil → API et webhooks) avec l'une de ces adresses, puis collez ici le secret affiché :\n\n{urls}"
+      },
+      "charging": {
+        "title": "Recharges à domicile",
+        "data": {
+          "vehicle": "Véhicule"
+        }
+      },
+      "charging_settings": {
+        "title": "Recharges à domicile",
+        "description": "{vehicle} : l'énergie mesurée par Home Assistant est regroupée, puis envoyée à Custos comme dépense « Recharge ». Seule la consommation à venir est comptée. Ne saisissez plus ces recharges à la main, elles compteraient deux fois.",
+        "data": {
+          "energy_entity": "Compteur d'énergie",
+          "grouping": "Une dépense",
+          "automatic": "Envoyer sans validation",
+          "tariff": "Tarif"
+        },
+        "data_description": {
+          "energy_entity": "Compteur dédié à la recharge de ce véhicule (prise ou borne). Videz ce champ pour arrêter le suivi.",
+          "automatic": "Sinon, Home Assistant vous demande de valider chaque dépense dans Paramètres → Réparations."
+        }
+      },
+      "charging_fixed": {
+        "title": "Prix fixe",
+        "data": {
+          "price": "Prix du kWh ({currency})"
+        }
+      },
+      "charging_peak": {
+        "title": "Heures pleines / heures creuses",
+        "data": {
+          "peak_price": "Prix du kWh en heures pleines ({currency})",
+          "off_peak_price": "Prix du kWh en heures creuses ({currency})",
+          "off_peak_periods": "Plages d'heures creuses"
+        },
+        "data_description": {
+          "off_peak_periods": "Séparées par des virgules, par exemple 22:30-06:30, 12:00-14:00"
+        }
+      },
+      "charging_entity": {
+        "title": "Prix donné par une entité",
+        "data": {
+          "price_entity": "Entité de prix"
+        },
+        "data_description": {
+          "price_entity": "Sa valeur doit être le prix du kWh en {currency}."
+        }
       }
     },
     "error": {
       "select_vehicle": "Choisissez au moins un véhicule",
-      "invalid_secret": "Le secret doit commencer par whsec_"
+      "invalid_secret": "Le secret doit commencer par whsec_",
+      "own_entity": "Choisissez le compteur de la prise ou de la borne, pas une entité de Custos",
+      "not_energy": "Cette entité ne mesure pas une énergie (kWh, Wh…)",
+      "invalid_periods": "Plages invalides : écrivez par exemple 22:30-06:30, 12:00-14:00"
     },
     "abort": {
       "not_loaded": "Custos n'est pas connecté : réessayez une fois la connexion rétablie"
@@ -154,6 +210,16 @@
       "schedules_soon": {
         "name": "Échéances proches",
         "unit_of_measurement": "échéances"
+      },
+      "home_charging_energy": {
+        "name": "Recharges en cours"
+      },
+      "home_charging_cost": {
+        "name": "Coût des recharges en cours"
+      },
+      "pending_charges": {
+        "name": "Recharges à envoyer",
+        "unit_of_measurement": "recharges"
       }
     },
     "event": {
@@ -202,6 +268,11 @@
             "name": "Détail"
           }
         }
+      }
+    },
+    "button": {
+      "send_charges": {
+        "name": "Envoyer les recharges"
       }
     }
   },
@@ -343,6 +414,20 @@
         "domicile": "À domicile",
         "publique": "Borne publique"
       }
+    },
+    "grouping": {
+      "options": {
+        "month": "Par mois",
+        "week": "Par semaine",
+        "charge": "Par recharge"
+      }
+    },
+    "tariff": {
+      "options": {
+        "fixed": "Prix fixe",
+        "peak": "Heures pleines / heures creuses",
+        "entity": "Prix donné par une entité"
+      }
     }
   },
   "exceptions": {
@@ -393,6 +478,71 @@
     },
     "schedule_ambiguous": {
       "message": "Plusieurs échéances portent ce nom. Utilisez l'identifiant : {ids}"
+    },
+    "charging_postponed": {
+      "message": "Custos ne répond pas : l'envoi reprendra automatiquement"
+    }
+  },
+  "issues": {
+    "charging_waiting": {
+      "title": "Recharges à valider ({vehicle})",
+      "fix_flow": {
+        "step": {
+          "init": {
+            "title": "Recharges à valider ({vehicle})",
+            "description": "Ces recharges sont prêtes à être enregistrées dans Custos pour {vehicle} :\n\n{charges}",
+            "menu_options": {
+              "send": "Envoyer à Custos",
+              "discard": "Ne pas envoyer"
+            }
+          }
+        },
+        "abort": {
+          "not_loaded": "Custos n'est pas connecté : réessayez plus tard",
+          "rejected": "Custos a refusé la recharge : {message}",
+          "postponed": "Custos ne répond pas : l'envoi reprendra automatiquement"
+        }
+      }
+    },
+    "charging_refused": {
+      "title": "Recharges refusées par Custos ({vehicle})",
+      "fix_flow": {
+        "step": {
+          "init": {
+            "title": "Recharges refusées par Custos ({vehicle})",
+            "description": "Custos a refusé une recharge de {vehicle} : {message}\n\nEn attente :\n\n{charges}",
+            "menu_options": {
+              "send": "Envoyer à Custos",
+              "discard": "Ne pas envoyer"
+            }
+          }
+        },
+        "abort": {
+          "not_loaded": "Custos n'est pas connecté : réessayez plus tard",
+          "rejected": "Custos a refusé la recharge : {message}",
+          "postponed": "Custos ne répond pas : l'envoi reprendra automatiquement"
+        }
+      }
+    },
+    "charging_unconfirmed": {
+      "title": "Recharges à vérifier dans Custos ({vehicle})",
+      "fix_flow": {
+        "step": {
+          "init": {
+            "title": "Recharges à vérifier dans Custos ({vehicle})",
+            "description": "Custos n'a pas confirmé une recharge de {vehicle}. Cherchez-la dans Custos : si elle y est, choisissez « Ne pas envoyer ».\n\n{charges}",
+            "menu_options": {
+              "send": "Envoyer à Custos",
+              "discard": "Ne pas envoyer"
+            }
+          }
+        },
+        "abort": {
+          "not_loaded": "Custos n'est pas connecté : réessayez plus tard",
+          "rejected": "Custos a refusé la recharge : {message}",
+          "postponed": "Custos ne répond pas : l'envoi reprendra automatiquement"
+        }
+      }
     }
   }
 }
