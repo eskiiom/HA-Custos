@@ -4,8 +4,8 @@ Deux objectifs : afficher un récapitulatif de Custos dans Home Assistant, et en
 
 | Étape | Contenu | Custos |
 |---|---|---|
-| **v0.1** | Connexion, capteurs par véhicule, exemple de tableau de bord | Inchangé |
-| v0.2 | Actions : ajouter une dépense, mettre à jour le kilométrage, marquer une échéance faite. Réception des webhooks signés | Inchangé |
+| v0.1 (faite) | Connexion, capteurs par véhicule, exemple de tableau de bord | Inchangé |
+| **v0.2** | Actions : ajouter une dépense, mettre à jour le kilométrage, marquer une échéance faite. Réception des webhooks signés | Inchangé |
 | v0.3 | Suivi des recharges à domicile et envoi à Custos | Inchangé |
 | Lot Custos | Voir plus bas | **Accord requis avant développement** |
 | v1.0 | Documentation complète et publication | |
@@ -23,7 +23,7 @@ Deux objectifs : afficher un récapitulatif de Custos dans Home Assistant, et en
 ## Kilométrage (v0.2 et v0.3)
 
 - Source : n'importe quel capteur, ou saisie manuelle.
-- L'API accepte une valeur plus basse que l'actuelle : le module doit la refuser.
+- L'API accepte une valeur plus basse que l'actuelle : le module la refuse (v0.2).
 - Une mise à jour par jour au plus, chacune étant inscrite au journal de Custos.
 
 ## Lot Custos (à valider)

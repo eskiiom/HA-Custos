@@ -17,6 +17,7 @@ from homeassistant.const import (
     CONF_TOKEN,
     CONF_URL,
     CONF_VERIFY_SSL,
+    CONF_WEBHOOK_ID,
 )
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers.selector import (
@@ -47,6 +48,7 @@ from .api import (
 from .const import (
     CONF_FALLBACK_URL,
     CONF_VEHICLES,
+    CONF_WEBHOOK_SECRET,
     DEFAULT_SCAN_MINUTES,
     DOMAIN,
     LOGGER,
@@ -54,6 +56,7 @@ from .const import (
     MIN_SCAN_MINUTES,
 )
 from .coordinator import CustosConfigEntry
+from .webhook import webhook_urls
 
 URL_FIELD = TextSelector(TextSelectorConfig(type=TextSelectorType.URL))
 TOKEN_FIELD = TextSelector(TextSelectorConfig(type=TextSelectorType.PASSWORD))
@@ -272,7 +275,7 @@ def _title(url: str) -> str:
 
 
 class CustosOptionsFlow(OptionsFlowWithReload):
-    """Véhicules suivis et fréquence de lecture."""
+    """Véhicules suivis, fréquence de lecture et webhook."""
 
     async def async_step_init(
         self, user_input: dict[str, Any] | None = None
@@ -285,14 +288,19 @@ class CustosOptionsFlow(OptionsFlowWithReload):
         ids = {v["id"] for v in vehicles}
         errors: dict[str, str] = {}
         if user_input is not None:
-            if user_input[CONF_VEHICLES]:
-                return self.async_create_entry(
-                    data={
-                        CONF_VEHICLES: user_input[CONF_VEHICLES],
-                        CONF_SCAN_INTERVAL: int(user_input[CONF_SCAN_INTERVAL]),
-                    }
-                )
-            errors[CONF_VEHICLES] = "select_vehicle"
+            secret = user_input.get(CONF_WEBHOOK_SECRET, "").strip()
+            if not user_input[CONF_VEHICLES]:
+                errors[CONF_VEHICLES] = "select_vehicle"
+            if secret and not secret.startswith("whsec_"):
+                errors[CONF_WEBHOOK_SECRET] = "invalid_secret"
+            if not errors:
+                options = {
+                    CONF_VEHICLES: user_input[CONF_VEHICLES],
+                    CONF_SCAN_INTERVAL: int(user_input[CONF_SCAN_INTERVAL]),
+                }
+                if secret:
+                    options[CONF_WEBHOOK_SECRET] = secret
+                return self.async_create_entry(data=options)
         return self.async_show_form(
             step_id="init",
             data_schema=vol.Schema(
@@ -315,7 +323,19 @@ class CustosOptionsFlow(OptionsFlowWithReload):
                             mode=NumberSelectorMode.BOX,
                         )
                     ),
+                    vol.Optional(
+                        CONF_WEBHOOK_SECRET,
+                        description={
+                            "suggested_value": entry.options.get(CONF_WEBHOOK_SECRET)
+                        },
+                    ): TOKEN_FIELD,
                 }
             ),
             errors=errors,
+            description_placeholders={
+                "urls": "\n".join(
+                    f"- `{url}`"
+                    for url in webhook_urls(self.hass, entry.data[CONF_WEBHOOK_ID])
+                )
+            },
         )

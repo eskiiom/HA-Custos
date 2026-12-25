@@ -119,6 +119,7 @@ async def test_reauth(hass, aioclient_mock, entry) -> None:
         "fallback_url": PUBLIC,
         "verify_ssl": True,
         "token": "cst_new",
+        "webhook_id": entry.data["webhook_id"],
     }
     await hass.async_block_till_done()
 
@@ -136,13 +137,22 @@ async def test_reauth_wrong_account(hass, aioclient_mock, entry) -> None:
 
 async def test_reconfigure_removes_fallback(hass, aioclient_mock, entry) -> None:
     entry.add_to_hass(hass)
+    hass.config_entries.async_update_entry(
+        entry, data={**entry.data, "webhook_id": "abc"}
+    )
     mock_custos(aioclient_mock, PUBLIC)
     result = await entry.start_reconfigure_flow(hass)
     result = await hass.config_entries.flow.async_configure(
         result["flow_id"], {"url": PUBLIC, "verify_ssl": True}
     )
     assert result["reason"] == "reconfigure_successful"
-    assert entry.data == {"url": PUBLIC, "verify_ssl": True, "token": TOKEN}
+    # L'adresse de réception déjà donnée à Custos ne change pas
+    assert entry.data == {
+        "url": PUBLIC,
+        "verify_ssl": True,
+        "token": TOKEN,
+        "webhook_id": "abc",
+    }
     await hass.async_block_till_done()
 
 

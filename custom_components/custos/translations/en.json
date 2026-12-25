@@ -3,7 +3,7 @@
     "step": {
       "user": {
         "title": "Connect to Custos",
-        "description": "Create a personal token in Custos: Profile → AI assistant. The read-only scope is enough.",
+        "description": "Create a personal token in Custos: Profile → AI assistant. The read-only scope is enough to view data; choose the read and write scope to use the actions.",
         "data": {
           "url": "Custos address",
           "fallback_url": "Fallback address (optional)",
@@ -19,12 +19,16 @@
       },
       "vehicles": {
         "title": "Vehicles to follow",
-        "data": { "vehicles": "Vehicles" }
+        "data": {
+          "vehicles": "Vehicles"
+        }
       },
       "reauth_confirm": {
         "title": "Token rejected",
         "description": "Custos no longer accepts the token. Create a new one in Profile → AI assistant.",
-        "data": { "token": "Personal token" }
+        "data": {
+          "token": "Personal token"
+        }
       },
       "reconfigure": {
         "title": "Custos addresses",
@@ -64,41 +68,331 @@
         "title": "Custos options",
         "data": {
           "vehicles": "Vehicles to follow",
-          "scan_interval": "Time between two updates"
+          "scan_interval": "Time between two updates",
+          "webhook_secret": "Webhook secret (optional)"
         },
         "data_description": {
-          "vehicles": "Unselecting a vehicle removes its device and entities."
-        }
+          "vehicles": "Unselecting a vehicle removes its device and entities.",
+          "webhook_secret": "Starts with whsec_. Clear this field to stop receiving events."
+        },
+        "description": "To be notified of changes right away, create a webhook in Custos (Profile → API and webhooks) with one of these addresses, then paste the secret it shows here:\n\n{urls}"
       }
     },
-    "error": { "select_vehicle": "Select at least one vehicle" },
-    "abort": { "not_loaded": "Custos is not connected: try again once the connection is back" }
+    "error": {
+      "select_vehicle": "Select at least one vehicle",
+      "invalid_secret": "The secret must start with whsec_"
+    },
+    "abort": {
+      "not_loaded": "Custos is not connected: try again once the connection is back"
+    }
   },
   "entity": {
     "binary_sensor": {
-      "schedule_overdue": { "name": "Schedule overdue" }
+      "schedule_overdue": {
+        "name": "Schedule overdue"
+      }
     },
     "sensor": {
-      "mileage": { "name": "Mileage" },
-      "expenses_month": { "name": "Expenses this month" },
-      "cost_month": { "name": "Total cost over 1 month" },
-      "cost_year": { "name": "Total cost over 12 months" },
-      "energy_cost_year": { "name": "Energy over 12 months" },
-      "maintenance_cost_year": { "name": "Maintenance over 12 months" },
-      "insurance_cost_year": { "name": "Insurance over 12 months" },
-      "finance_cost_year": { "name": "Financing over 12 months" },
-      "subscription_cost_year": { "name": "Subscriptions over 12 months" },
-      "cost_per_km": { "name": "Cost per km" },
-      "distance_year": { "name": "Distance over 12 months" },
-      "fuel_year": { "name": "Fuel over 12 months" },
-      "fuel_price": { "name": "Average fuel price" },
-      "charge_year": { "name": "Charging over 12 months" },
-      "charge_price": { "name": "Average kWh price" },
-      "electric_consumption": { "name": "Electric consumption" },
-      "next_schedule": { "name": "Next schedule" },
-      "next_schedule_date": { "name": "Next schedule date" },
-      "schedules_overdue": { "name": "Overdue schedules", "unit_of_measurement": "schedules" },
-      "schedules_soon": { "name": "Upcoming schedules", "unit_of_measurement": "schedules" }
+      "mileage": {
+        "name": "Mileage"
+      },
+      "expenses_month": {
+        "name": "Expenses this month"
+      },
+      "cost_month": {
+        "name": "Total cost over 1 month"
+      },
+      "cost_year": {
+        "name": "Total cost over 12 months"
+      },
+      "energy_cost_year": {
+        "name": "Energy over 12 months"
+      },
+      "maintenance_cost_year": {
+        "name": "Maintenance over 12 months"
+      },
+      "insurance_cost_year": {
+        "name": "Insurance over 12 months"
+      },
+      "finance_cost_year": {
+        "name": "Financing over 12 months"
+      },
+      "subscription_cost_year": {
+        "name": "Subscriptions over 12 months"
+      },
+      "cost_per_km": {
+        "name": "Cost per km"
+      },
+      "distance_year": {
+        "name": "Distance over 12 months"
+      },
+      "fuel_year": {
+        "name": "Fuel over 12 months"
+      },
+      "fuel_price": {
+        "name": "Average fuel price"
+      },
+      "charge_year": {
+        "name": "Charging over 12 months"
+      },
+      "charge_price": {
+        "name": "Average kWh price"
+      },
+      "electric_consumption": {
+        "name": "Electric consumption"
+      },
+      "next_schedule": {
+        "name": "Next schedule"
+      },
+      "next_schedule_date": {
+        "name": "Next schedule date"
+      },
+      "schedules_overdue": {
+        "name": "Overdue schedules",
+        "unit_of_measurement": "schedules"
+      },
+      "schedules_soon": {
+        "name": "Upcoming schedules",
+        "unit_of_measurement": "schedules"
+      }
+    },
+    "event": {
+      "activity": {
+        "name": "Activity",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "expense_created": "Expense added",
+              "mileage_updated": "Mileage updated",
+              "schedule_soon": "Schedule due soon",
+              "schedule_overdue": "Schedule overdue"
+            }
+          },
+          "date": {
+            "name": "Date"
+          },
+          "category": {
+            "name": "Category"
+          },
+          "category_label": {
+            "name": "Category name"
+          },
+          "amount": {
+            "name": "Amount"
+          },
+          "currency": {
+            "name": "Currency"
+          },
+          "mileage": {
+            "name": "Mileage"
+          },
+          "previous_mileage": {
+            "name": "Previous mileage"
+          },
+          "place": {
+            "name": "Place"
+          },
+          "schedule": {
+            "name": "Schedule"
+          },
+          "schedule_id": {
+            "name": "Schedule ID"
+          },
+          "detail": {
+            "name": "Details"
+          }
+        }
+      }
+    }
+  },
+  "services": {
+    "add_expense": {
+      "name": "Add expense",
+      "description": "Records an expense in Custos.",
+      "fields": {
+        "device_id": {
+          "name": "Vehicle",
+          "description": "Vehicle followed in Custos."
+        },
+        "category": {
+          "name": "Category",
+          "description": "Category of the expense."
+        },
+        "amount": {
+          "name": "Amount",
+          "description": "Total paid, in the vehicle currency. Optional when quantity and unit price are given."
+        },
+        "date": {
+          "name": "Date",
+          "description": "Today by default."
+        },
+        "mileage": {
+          "name": "Mileage",
+          "description": "Mileage of the vehicle on that day."
+        },
+        "place": {
+          "name": "Place",
+          "description": "Fuel station, garage or shop."
+        },
+        "note": {
+          "name": "Note",
+          "description": "Free text."
+        },
+        "work": {
+          "name": "For work",
+          "description": "Expense to be reimbursed."
+        },
+        "volume": {
+          "name": "Volume",
+          "description": "Litres. Without a price per litre, it is worked out from the amount."
+        },
+        "price_per_liter": {
+          "name": "Price per litre",
+          "description": "In the vehicle currency."
+        },
+        "full_tank": {
+          "name": "Full tank",
+          "description": "Yes by default."
+        },
+        "energy": {
+          "name": "Energy",
+          "description": "kWh. Without a price per kWh, it is worked out from the amount."
+        },
+        "price_per_kwh": {
+          "name": "Price per kWh",
+          "description": "In the vehicle currency."
+        },
+        "charging_place": {
+          "name": "Charging place",
+          "description": "At home by default."
+        }
+      },
+      "sections": {
+        "fuel": {
+          "name": "Fuel",
+          "description": "Only for the Fuel category."
+        },
+        "charge": {
+          "name": "Charging",
+          "description": "Only for the Charging category."
+        }
+      }
+    },
+    "update_mileage": {
+      "name": "Update mileage",
+      "description": "Replaces the current mileage in Custos.",
+      "fields": {
+        "device_id": {
+          "name": "Vehicle",
+          "description": "Vehicle followed in Custos."
+        },
+        "mileage": {
+          "name": "Mileage",
+          "description": "New mileage."
+        },
+        "allow_lower": {
+          "name": "Allow a lower value",
+          "description": "To correct a typing error. Otherwise, a lower value is refused."
+        }
+      }
+    },
+    "mark_schedule_done": {
+      "name": "Mark schedule as done",
+      "description": "Records in Custos that a schedule was carried out.",
+      "fields": {
+        "device_id": {
+          "name": "Vehicle",
+          "description": "Vehicle followed in Custos."
+        },
+        "schedule": {
+          "name": "Schedule",
+          "description": "Its name in Custos or its ID (\"schedules\" attribute of the Next schedule sensor)."
+        },
+        "date": {
+          "name": "Date",
+          "description": "Today by default."
+        },
+        "mileage": {
+          "name": "Mileage",
+          "description": "Mileage on that day."
+        }
+      }
+    }
+  },
+  "selector": {
+    "category": {
+      "options": {
+        "carburant": "Fuel",
+        "recharge": "Charging",
+        "revision": "Maintenance / Service",
+        "ct": "Roadworthiness test",
+        "pneus": "Tyres",
+        "freins_usure": "Brakes / Wear",
+        "reparation": "Repair / Bodywork",
+        "sinistre": "Claim / Excess",
+        "administratif": "Administrative",
+        "accessoires": "Accessories / Equipment",
+        "lavage": "Washing",
+        "stationnement_peages": "Parking / Tolls",
+        "amendes": "Fines",
+        "custom": "Other"
+      }
+    },
+    "charging_place": {
+      "options": {
+        "domicile": "At home",
+        "publique": "Public charger"
+      }
+    }
+  },
+  "exceptions": {
+    "not_a_vehicle": {
+      "message": "This device is not a Custos vehicle"
+    },
+    "not_loaded": {
+      "message": "The Custos account of this vehicle is not connected"
+    },
+    "vehicle_unavailable": {
+      "message": "This vehicle is no longer visible in Custos"
+    },
+    "no_write_access": {
+      "message": "This vehicle is shared as read-only"
+    },
+    "invalid_auth": {
+      "message": "Custos no longer accepts the token"
+    },
+    "rejected": {
+      "message": "Custos refused the entry: {message}"
+    },
+    "rate_limited": {
+      "message": "Too many requests, try again in {seconds} s"
+    },
+    "uncertain": {
+      "message": "Custos did not confirm the entry. Check in Custos before trying again, to avoid a duplicate."
+    },
+    "cannot_connect": {
+      "message": "Custos cannot be reached, nothing was saved"
+    },
+    "unexpected": {
+      "message": "Unexpected answer from Custos: {message}"
+    },
+    "wrong_category": {
+      "message": "The {field} field is only for the {category} category"
+    },
+    "quantity_missing": {
+      "message": "Also fill in the {field} field"
+    },
+    "amount_missing": {
+      "message": "Enter the amount, or the quantity and the unit price"
+    },
+    "mileage_lower": {
+      "message": "{mileage} km is lower than the current mileage ({current} km)"
+    },
+    "schedule_unknown": {
+      "message": "Schedule not found. Schedules of this vehicle: {names}"
+    },
+    "schedule_ambiguous": {
+      "message": "Several schedules have this name. Use the ID: {ids}"
     }
   }
 }

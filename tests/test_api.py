@@ -1,5 +1,8 @@
 """Client : adresses, secours, erreurs."""
 
+import ssl
+from unittest.mock import Mock
+
 import aiohttp
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 import pytest
@@ -47,7 +50,17 @@ def client(hass, aioclient_mock) -> CustosClient:
 
 @pytest.mark.parametrize(
     "failure",
-    [{"exc": aiohttp.ClientError()}, {"exc": TimeoutError()}, {"status": 502}],
+    [
+        {"exc": aiohttp.ClientError()},
+        {"exc": TimeoutError()},
+        {"status": 502},
+        # Certificat refusé : aussi une ValueError, à ne pas confondre
+        {
+            "exc": aiohttp.ClientConnectorCertificateError(
+                Mock(), ssl.SSLCertVerificationError()
+            )
+        },
+    ],
 )
 async def test_fallback_then_back_to_primary(client, aioclient_mock, failure) -> None:
     aioclient_mock.get(LOCAL + VEHICLES, **failure)

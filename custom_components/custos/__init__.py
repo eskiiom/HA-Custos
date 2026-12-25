@@ -5,16 +5,33 @@ from __future__ import annotations
 from collections.abc import Mapping
 from typing import Any
 
-from homeassistant.const import CONF_TOKEN, CONF_URL, CONF_VERIFY_SSL, Platform
+from homeassistant.components.webhook import async_generate_id
+from homeassistant.const import (
+    CONF_TOKEN,
+    CONF_URL,
+    CONF_VERIFY_SSL,
+    CONF_WEBHOOK_ID,
+    Platform,
+)
 from homeassistant.core import HomeAssistant
-from homeassistant.helpers import device_registry as dr
+from homeassistant.helpers import config_validation as cv, device_registry as dr
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
+from homeassistant.helpers.typing import ConfigType
 
 from .api import CustosClient
 from .const import CONF_FALLBACK_URL, DOMAIN
 from .coordinator import CustosConfigEntry, CustosCoordinator
+from .services import async_setup_services
+from .webhook import async_setup_webhook
 
-PLATFORMS = [Platform.BINARY_SENSOR, Platform.SENSOR]
+CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
+PLATFORMS = [Platform.BINARY_SENSOR, Platform.EVENT, Platform.SENSOR]
+
+
+async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
+    """Déclare les actions, communes à tous les comptes."""
+    async_setup_services(hass)
+    return True
 
 
 def create_client(hass: HomeAssistant, data: Mapping[str, Any]) -> CustosClient:
@@ -32,6 +49,12 @@ async def async_setup_entry(hass: HomeAssistant, entry: CustosConfigEntry) -> bo
     await coordinator.async_config_entry_first_refresh()
     entry.runtime_data = coordinator
 
+    # Adresse de réception, propre à chaque compte et stable d'un démarrage à l'autre
+    if CONF_WEBHOOK_ID not in entry.data:
+        hass.config_entries.async_update_entry(
+            entry, data={**entry.data, CONF_WEBHOOK_ID: async_generate_id()}
+        )
+
     # Retire les appareils des véhicules décochés dans les options
     wanted = {(DOMAIN, f"{entry.entry_id}_{vid}") for vid in coordinator.selected}
     registry = dr.async_get(hass)
@@ -42,6 +65,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: CustosConfigEntry) -> bo
             )
 
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
+    async_setup_webhook(hass, entry)
     return True
 
 

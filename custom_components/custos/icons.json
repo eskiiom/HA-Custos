@@ -3,6 +3,9 @@
     "binary_sensor": {
       "schedule_overdue": { "default": "mdi:calendar-check", "state": { "on": "mdi:calendar-alert" } }
     },
+    "event": {
+      "activity": { "default": "mdi:bell-ring" }
+    },
     "sensor": {
       "mileage": { "default": "mdi:counter" },
       "expenses_month": { "default": "mdi:cash-register" },
@@ -25,5 +28,10 @@
       "schedules_overdue": { "default": "mdi:calendar-alert" },
       "schedules_soon": { "default": "mdi:calendar-clock" }
     }
+  },
+  "services": {
+    "add_expense": { "service": "mdi:cash-plus" },
+    "update_mileage": { "service": "mdi:counter" },
+    "mark_schedule_done": { "service": "mdi:calendar-check" }
   }
 }
