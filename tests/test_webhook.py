@@ -161,6 +161,9 @@ async def test_options_enable_then_disable(hass, aioclient_mock, entry) -> None:
 
     async def submit(**extra):
         flow = await hass.config_entries.options.async_init(entry.entry_id)
+        flow = await hass.config_entries.options.async_configure(
+            flow["flow_id"], {"next_step_id": "general"}
+        )
         assert flow["description_placeholders"]["urls"].splitlines() == [
             f"- `http://192.0.2.9:8123/api/webhook/{webhook_id}`",
             f"- `https://ha.example.org/api/webhook/{webhook_id}`",

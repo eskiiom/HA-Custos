@@ -300,4 +300,5 @@ def test_descriptions_match() -> None:
     assert set(texts["selector"]["category"]["options"]) == set(CATEGORIES)
     code = (FOLDER / "services.py").read_text("utf-8")
     used = set(re.findall(r'_(?:invalid|failed)\(\s*"(\w+)"', code))
-    assert used == set(texts["exceptions"])
+    # Utilisé par le bouton des recharges
+    assert used | {"charging_postponed"} == set(texts["exceptions"])

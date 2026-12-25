@@ -164,6 +164,9 @@ async def test_options_change_vehicles(hass, aioclient_mock, entry) -> None:
 
     result = await hass.config_entries.options.async_init(entry.entry_id)
     result = await hass.config_entries.options.async_configure(
+        result["flow_id"], {"next_step_id": "general"}
+    )
+    result = await hass.config_entries.options.async_configure(
         result["flow_id"], {"vehicles": [SHARED], "scan_interval": 60}
     )
     assert result["type"] is FlowResultType.CREATE_ENTRY

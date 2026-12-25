@@ -24,6 +24,7 @@ from .api import (
 )
 from .const import CONF_VEHICLES, DEFAULT_SCAN_MINUTES, DOMAIN, LOGGER
 from .schedules import Schedule, compute_schedules
+from .tracker import ChargingTracker
 
 type CustosConfigEntry = ConfigEntry[CustosCoordinator]
 
@@ -51,6 +52,16 @@ class VehicleData:
         """Droits du compte sur ce véhicule."""
         return self.vehicle.get("permissions") or {}
 
+    @property
+    def burns_fuel(self) -> bool:
+        """Faux pour un véhicule tout électrique."""
+        return self.vehicle.get("motorisation") != "electrique"
+
+    @property
+    def charges(self) -> bool:
+        """Vrai si le véhicule se branche."""
+        return not self.burns_fuel or bool(self.vehicle.get("rechargeable"))
+
 
 class CustosCoordinator(DataUpdateCoordinator[dict[str, VehicleData]]):
     """Lit les véhicules choisis pour un compte Custos."""
@@ -74,6 +85,7 @@ class CustosCoordinator(DataUpdateCoordinator[dict[str, VehicleData]]):
         self.selected: list[str] = entry.options[CONF_VEHICLES]
         # Tous les véhicules du compte, pour l'écran d'options
         self.available: list[dict[str, Any]] = []
+        self.charging = ChargingTracker(hass, entry, self)
 
     async def _async_update_data(self) -> dict[str, VehicleData]:
         self.client.prefer_primary()

@@ -3,6 +3,9 @@
     "binary_sensor": {
       "schedule_overdue": { "default": "mdi:calendar-check", "state": { "on": "mdi:calendar-alert" } }
     },
+    "button": {
+      "send_charges": { "default": "mdi:cloud-upload" }
+    },
     "event": {
       "activity": { "default": "mdi:bell-ring" }
     },
@@ -23,6 +26,9 @@
       "charge_year": { "default": "mdi:ev-station" },
       "charge_price": { "default": "mdi:ev-plug-type2" },
       "electric_consumption": { "default": "mdi:car-electric" },
+      "home_charging_energy": { "default": "mdi:home-lightning-bolt" },
+      "home_charging_cost": { "default": "mdi:cash-clock" },
+      "pending_charges": { "default": "mdi:tray-arrow-up" },
       "next_schedule": { "default": "mdi:wrench-clock" },
       "next_schedule_date": { "default": "mdi:calendar-clock" },
       "schedules_overdue": { "default": "mdi:calendar-alert" },

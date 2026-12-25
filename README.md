@@ -47,7 +47,7 @@ Les droits de Custos s'appliquent : un véhicule partagé sans les montants n'a 
 
 ## Actions
 
-Rien n'est écrit dans Custos sans l'appel d'une de ces actions.
+Rien n'est écrit dans Custos sans l'appel d'une de ces actions, sauf si vous activez le suivi des recharges.
 
 | Action | Effet |
 |---|---|
@@ -65,6 +65,26 @@ data:
 ```
 
 Si Custos ne confirme pas une saisie, l'action échoue et n'est pas renvoyée : vérifiez dans Custos avant de recommencer, pour éviter un doublon.
+
+## Recharges à domicile (facultatif)
+
+Le module mesure l'énergie d'une prise ou d'une borne et l'enregistre dans Custos : par défaut, **une seule dépense « Recharge » par mois et par véhicule**.
+
+Dans les options de l'intégration, ouvrez **Recharges à domicile** et choisissez :
+
+- **le compteur** : une entité d'énergie (kWh, Wh…) qui ne mesure que la recharge de ce véhicule ;
+- **le regroupement** : par mois, par semaine ou par recharge ;
+- **l'envoi** : après validation (par défaut) ou automatique ;
+- **le tarif** : prix fixe, heures pleines / heures creuses, ou entité de prix.
+
+Avec la validation, une demande apparaît dans Paramètres → Réparations à la fin de chaque période. Le bouton **Envoyer les recharges** de l'appareil fait la même chose, par exemple depuis un tableau de bord.
+
+À savoir :
+
+- Seule la consommation postérieure à l'activation est comptée. **Ne saisissez plus ces recharges à la main**, elles compteraient deux fois.
+- L'énergie est chiffrée au moment où le compteur change : pour les heures creuses, prenez un compteur qui se met à jour souvent.
+- Si Custos est injoignable, l'envoi reprend tout seul. Si une réponse se perd, le module cherche la dépense dans Custos, d'après sa note, avant de la renvoyer.
+- Une période de moins de 0,5 kWh (veille de la borne) est reportée sur la suivante. Un saut de compteur impossible (plus de 25 kW en moyenne) est ignoré et signalé dans le journal.
 
 ## Événements en temps réel (facultatif)
 
@@ -97,7 +117,9 @@ It can also record data in Custos and react to its events.
 3. Enter the address, the token and an optional fallback address. The main address is tried first at each update, so use the local one there.
 4. Select the vehicles to follow. Add the integration again for each extra Custos account.
 
-**Actions:** `custos.add_expense`, `custos.update_mileage` (refuses a lower value unless `allow_lower` is set) and `custos.mark_schedule_done`. Nothing is written to Custos unless you call one of them. If Custos does not confirm an entry, the action fails and is not sent again: check in Custos first, to avoid a duplicate.
+**Actions:** `custos.add_expense`, `custos.update_mileage` (refuses a lower value unless `allow_lower` is set) and `custos.mark_schedule_done`. Nothing is written to Custos unless you call one of them or turn on home charging. If Custos does not confirm an entry, the action fails and is not sent again: check in Custos first, to avoid a duplicate.
+
+**Home charging (optional):** in the integration options, open **Home charging** and pick the energy meter of the plug or wall box. By default the module records one "Charging" expense per month and per vehicle; per week or per charge is also possible. The rate can be fixed, peak / off-peak or read from an entity. Expenses are sent after your review in Settings → Repairs, or automatically. Only consumption after activation is counted, so stop entering these charges by hand. If an answer from Custos is lost, the module looks for the expense there before sending it again.
 
 **Real-time events (optional):** open the integration options and copy one of the addresses shown. In Custos, go to Profile → **API and webhooks**, create a webhook with it, then paste its secret into the options. Each vehicle gets an **Activity** event entity, and sensors are refreshed on every event.
 

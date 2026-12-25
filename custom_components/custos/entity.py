@@ -6,12 +6,14 @@ from collections.abc import Callable, Iterable
 
 from homeassistant.core import callback
 from homeassistant.helpers.device_registry import DeviceEntryType, DeviceInfo
+from homeassistant.helpers.dispatcher import async_dispatcher_connect
 from homeassistant.helpers.entity import Entity, EntityDescription
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
 from .const import DOMAIN
 from .coordinator import CustosConfigEntry, CustosCoordinator, VehicleData
+from .tracker import charging_signal
 
 
 class CustosEntity(CoordinatorEntity[CustosCoordinator]):
@@ -52,6 +54,37 @@ class CustosEntity(CoordinatorEntity[CustosCoordinator]):
     def vehicle_data(self) -> VehicleData:
         """Données du véhicule."""
         return self.coordinator.data[self.vehicle_id]
+
+
+class ChargingEntity(CustosEntity):
+    """Suivi des recharges : reste disponible quand Custos ne répond pas."""
+
+    def __init__(
+        self,
+        coordinator: CustosCoordinator,
+        vehicle_id: str,
+        description: EntityDescription,
+    ) -> None:
+        """Rattache l'entité au suivi du véhicule."""
+        super().__init__(coordinator, vehicle_id, description)
+        self.charging = coordinator.charging.vehicles[vehicle_id]
+        self.currency: str = self.vehicle_data.vehicle.get("devise") or "EUR"
+
+    @property
+    def available(self) -> bool:
+        """Les données sont dans Home Assistant."""
+        return True
+
+    async def async_added_to_hass(self) -> None:
+        """Écoute les changements du suivi."""
+        await super().async_added_to_hass()
+        self.async_on_remove(
+            async_dispatcher_connect(
+                self.hass,
+                charging_signal(self.coordinator.config_entry, self.vehicle_id),
+                self.async_write_ha_state,
+            )
+        )
 
 
 def add_vehicle_entities(

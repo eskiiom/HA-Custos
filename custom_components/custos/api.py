@@ -199,6 +199,20 @@ class CustosClient:
         total = result["total"]
         return None if total.get("masked") else float(total["montant"])
 
+    async def charges(self, vehicle_id: str, day: str) -> list[dict[str, Any]]:
+        """Recharges enregistrées à une date."""
+        result = await self.get(
+            "/expenses",
+            {
+                "vehicleIds": vehicle_id,
+                "categories": "recharge",
+                "from": day,
+                "to": day,
+                "limit": "200",
+            },
+        )
+        return result["expenses"]
+
     async def add_expense(self, expense: Mapping[str, Any]) -> dict[str, Any]:
         """Ajoute une dépense."""
         return await self.send("POST", "/expenses", expense)
