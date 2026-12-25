@@ -32,6 +32,7 @@ def test_add_months(day: date, months: int, expected: date) -> None:
 def test_date_and_km() -> None:
     result = one()
     assert result.as_dict() == {
+        "id": "s1",
         "label": "Vidange",
         "status": "ok",
         "due_date": "2027-06-15",

@@ -175,6 +175,7 @@ async def test_diagnostics_are_anonymous(hass, aioclient_mock, entry) -> None:
     text = json.dumps(await async_get_config_entry_diagnostics(hass, entry))
     for secret in (
         TOKEN,
+        entry.data["webhook_id"],
         "AA000AA",
         CAR,
         "custos.local",

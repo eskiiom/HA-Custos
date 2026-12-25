@@ -281,5 +281,9 @@ class CustosNextSchedule(CustosSensor):
     def extra_state_attributes(self) -> dict[str, Any]:
         """Détail de l'échéance et liste des suivantes."""
         rows = [schedule.as_dict() for schedule in self.vehicle_data.schedules]
-        first = {k: v for k, v in rows[0].items() if k != "label"} if rows else {}
+        first = (
+            {k: v for k, v in rows[0].items() if k not in ("id", "label")}
+            if rows
+            else {}
+        )
         return {**first, "schedules": rows}

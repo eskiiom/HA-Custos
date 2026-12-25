@@ -3,7 +3,7 @@
     "step": {
       "user": {
         "title": "Connexion à Custos",
-        "description": "Créez un jeton personnel dans Custos : Profil → Assistant IA. La portée « lecture seule » suffit.",
+        "description": "Créez un jeton personnel dans Custos : Profil → Assistant IA. La portée « lecture seule » suffit pour consulter ; choisissez « lecture + saisie » pour utiliser les actions.",
         "data": {
           "url": "Adresse de Custos",
           "fallback_url": "Adresse de secours (facultatif)",
@@ -19,12 +19,16 @@
       },
       "vehicles": {
         "title": "Véhicules à suivre",
-        "data": { "vehicles": "Véhicules" }
+        "data": {
+          "vehicles": "Véhicules"
+        }
       },
       "reauth_confirm": {
         "title": "Jeton refusé",
         "description": "Custos ne reconnaît plus le jeton. Créez-en un nouveau dans Profil → Assistant IA.",
-        "data": { "token": "Jeton personnel" }
+        "data": {
+          "token": "Jeton personnel"
+        }
       },
       "reconfigure": {
         "title": "Adresses de Custos",
@@ -64,41 +68,331 @@
         "title": "Options de Custos",
         "data": {
           "vehicles": "Véhicules à suivre",
-          "scan_interval": "Intervalle entre deux lectures"
+          "scan_interval": "Intervalle entre deux lectures",
+          "webhook_secret": "Secret du webhook (facultatif)"
         },
         "data_description": {
-          "vehicles": "Décocher un véhicule supprime son appareil et ses entités."
-        }
+          "vehicles": "Décocher un véhicule supprime son appareil et ses entités.",
+          "webhook_secret": "Commence par whsec_. Videz ce champ pour ne plus recevoir les événements."
+        },
+        "description": "Pour être prévenu tout de suite des changements, créez un webhook dans Custos (Profil → API et webhooks) avec l'une de ces adresses, puis collez ici le secret affiché :\n\n{urls}"
       }
     },
-    "error": { "select_vehicle": "Choisissez au moins un véhicule" },
-    "abort": { "not_loaded": "Custos n'est pas connecté : réessayez une fois la connexion rétablie" }
+    "error": {
+      "select_vehicle": "Choisissez au moins un véhicule",
+      "invalid_secret": "Le secret doit commencer par whsec_"
+    },
+    "abort": {
+      "not_loaded": "Custos n'est pas connecté : réessayez une fois la connexion rétablie"
+    }
   },
   "entity": {
     "binary_sensor": {
-      "schedule_overdue": { "name": "Échéance en retard" }
+      "schedule_overdue": {
+        "name": "Échéance en retard"
+      }
     },
     "sensor": {
-      "mileage": { "name": "Kilométrage" },
-      "expenses_month": { "name": "Dépenses du mois" },
-      "cost_month": { "name": "Coût total sur 1 mois" },
-      "cost_year": { "name": "Coût total sur 12 mois" },
-      "energy_cost_year": { "name": "Énergie sur 12 mois" },
-      "maintenance_cost_year": { "name": "Entretien sur 12 mois" },
-      "insurance_cost_year": { "name": "Assurance sur 12 mois" },
-      "finance_cost_year": { "name": "Financement sur 12 mois" },
-      "subscription_cost_year": { "name": "Abonnements sur 12 mois" },
-      "cost_per_km": { "name": "Coût au km" },
-      "distance_year": { "name": "Distance sur 12 mois" },
-      "fuel_year": { "name": "Carburant sur 12 mois" },
-      "fuel_price": { "name": "Prix moyen du litre" },
-      "charge_year": { "name": "Recharge sur 12 mois" },
-      "charge_price": { "name": "Prix moyen du kWh" },
-      "electric_consumption": { "name": "Consommation électrique" },
-      "next_schedule": { "name": "Prochaine échéance" },
-      "next_schedule_date": { "name": "Date de la prochaine échéance" },
-      "schedules_overdue": { "name": "Échéances en retard", "unit_of_measurement": "échéances" },
-      "schedules_soon": { "name": "Échéances proches", "unit_of_measurement": "échéances" }
+      "mileage": {
+        "name": "Kilométrage"
+      },
+      "expenses_month": {
+        "name": "Dépenses du mois"
+      },
+      "cost_month": {
+        "name": "Coût total sur 1 mois"
+      },
+      "cost_year": {
+        "name": "Coût total sur 12 mois"
+      },
+      "energy_cost_year": {
+        "name": "Énergie sur 12 mois"
+      },
+      "maintenance_cost_year": {
+        "name": "Entretien sur 12 mois"
+      },
+      "insurance_cost_year": {
+        "name": "Assurance sur 12 mois"
+      },
+      "finance_cost_year": {
+        "name": "Financement sur 12 mois"
+      },
+      "subscription_cost_year": {
+        "name": "Abonnements sur 12 mois"
+      },
+      "cost_per_km": {
+        "name": "Coût au km"
+      },
+      "distance_year": {
+        "name": "Distance sur 12 mois"
+      },
+      "fuel_year": {
+        "name": "Carburant sur 12 mois"
+      },
+      "fuel_price": {
+        "name": "Prix moyen du litre"
+      },
+      "charge_year": {
+        "name": "Recharge sur 12 mois"
+      },
+      "charge_price": {
+        "name": "Prix moyen du kWh"
+      },
+      "electric_consumption": {
+        "name": "Consommation électrique"
+      },
+      "next_schedule": {
+        "name": "Prochaine échéance"
+      },
+      "next_schedule_date": {
+        "name": "Date de la prochaine échéance"
+      },
+      "schedules_overdue": {
+        "name": "Échéances en retard",
+        "unit_of_measurement": "échéances"
+      },
+      "schedules_soon": {
+        "name": "Échéances proches",
+        "unit_of_measurement": "échéances"
+      }
+    },
+    "event": {
+      "activity": {
+        "name": "Activité",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "expense_created": "Dépense ajoutée",
+              "mileage_updated": "Kilométrage mis à jour",
+              "schedule_soon": "Échéance proche",
+              "schedule_overdue": "Échéance en retard"
+            }
+          },
+          "date": {
+            "name": "Date"
+          },
+          "category": {
+            "name": "Catégorie"
+          },
+          "category_label": {
+            "name": "Nom de la catégorie"
+          },
+          "amount": {
+            "name": "Montant"
+          },
+          "currency": {
+            "name": "Devise"
+          },
+          "mileage": {
+            "name": "Kilométrage"
+          },
+          "previous_mileage": {
+            "name": "Kilométrage précédent"
+          },
+          "place": {
+            "name": "Lieu"
+          },
+          "schedule": {
+            "name": "Échéance"
+          },
+          "schedule_id": {
+            "name": "Identifiant de l'échéance"
+          },
+          "detail": {
+            "name": "Détail"
+          }
+        }
+      }
+    }
+  },
+  "services": {
+    "add_expense": {
+      "name": "Ajouter une dépense",
+      "description": "Enregistre une dépense dans Custos.",
+      "fields": {
+        "device_id": {
+          "name": "Véhicule",
+          "description": "Véhicule suivi dans Custos."
+        },
+        "category": {
+          "name": "Catégorie",
+          "description": "Catégorie de la dépense."
+        },
+        "amount": {
+          "name": "Montant",
+          "description": "Total payé, dans la devise du véhicule. Facultatif si la quantité et le prix unitaire sont donnés."
+        },
+        "date": {
+          "name": "Date",
+          "description": "Aujourd'hui par défaut."
+        },
+        "mileage": {
+          "name": "Kilométrage",
+          "description": "Kilométrage du véhicule ce jour-là."
+        },
+        "place": {
+          "name": "Lieu",
+          "description": "Station, garage ou magasin."
+        },
+        "note": {
+          "name": "Note",
+          "description": "Texte libre."
+        },
+        "work": {
+          "name": "Pour le travail",
+          "description": "Dépense à se faire rembourser."
+        },
+        "volume": {
+          "name": "Volume",
+          "description": "Litres. Sans prix au litre, il est calculé d'après le montant."
+        },
+        "price_per_liter": {
+          "name": "Prix au litre",
+          "description": "Dans la devise du véhicule."
+        },
+        "full_tank": {
+          "name": "Plein complet",
+          "description": "Oui par défaut."
+        },
+        "energy": {
+          "name": "Énergie",
+          "description": "kWh. Sans prix au kWh, il est calculé d'après le montant."
+        },
+        "price_per_kwh": {
+          "name": "Prix au kWh",
+          "description": "Dans la devise du véhicule."
+        },
+        "charging_place": {
+          "name": "Lieu de recharge",
+          "description": "À domicile par défaut."
+        }
+      },
+      "sections": {
+        "fuel": {
+          "name": "Carburant",
+          "description": "Seulement pour la catégorie Carburant."
+        },
+        "charge": {
+          "name": "Recharge",
+          "description": "Seulement pour la catégorie Recharge."
+        }
+      }
+    },
+    "update_mileage": {
+      "name": "Mettre à jour le kilométrage",
+      "description": "Remplace le kilométrage actuel dans Custos.",
+      "fields": {
+        "device_id": {
+          "name": "Véhicule",
+          "description": "Véhicule suivi dans Custos."
+        },
+        "mileage": {
+          "name": "Kilométrage",
+          "description": "Nouveau kilométrage."
+        },
+        "allow_lower": {
+          "name": "Accepter une valeur plus basse",
+          "description": "Pour corriger une erreur de saisie. Sinon, une valeur plus basse est refusée."
+        }
+      }
+    },
+    "mark_schedule_done": {
+      "name": "Marquer une échéance comme faite",
+      "description": "Enregistre la réalisation d'une échéance dans Custos.",
+      "fields": {
+        "device_id": {
+          "name": "Véhicule",
+          "description": "Véhicule suivi dans Custos."
+        },
+        "schedule": {
+          "name": "Échéance",
+          "description": "Son nom dans Custos ou son identifiant (attribut « schedules » du capteur Prochaine échéance)."
+        },
+        "date": {
+          "name": "Date",
+          "description": "Aujourd'hui par défaut."
+        },
+        "mileage": {
+          "name": "Kilométrage",
+          "description": "Kilométrage ce jour-là."
+        }
+      }
+    }
+  },
+  "selector": {
+    "category": {
+      "options": {
+        "carburant": "Carburant",
+        "recharge": "Recharge",
+        "revision": "Entretien / Révision",
+        "ct": "Contrôle technique",
+        "pneus": "Pneus",
+        "freins_usure": "Freins / Usure",
+        "reparation": "Réparation / Carrosserie",
+        "sinistre": "Sinistre / Franchise",
+        "administratif": "Administratif",
+        "accessoires": "Accessoires / Équipement",
+        "lavage": "Lavage",
+        "stationnement_peages": "Stationnement / Péages",
+        "amendes": "Amendes",
+        "custom": "Autre"
+      }
+    },
+    "charging_place": {
+      "options": {
+        "domicile": "À domicile",
+        "publique": "Borne publique"
+      }
+    }
+  },
+  "exceptions": {
+    "not_a_vehicle": {
+      "message": "Cet appareil n'est pas un véhicule Custos"
+    },
+    "not_loaded": {
+      "message": "Le compte Custos de ce véhicule n'est pas connecté"
+    },
+    "vehicle_unavailable": {
+      "message": "Ce véhicule n'est plus visible dans Custos"
+    },
+    "no_write_access": {
+      "message": "Ce véhicule est partagé en lecture seule"
+    },
+    "invalid_auth": {
+      "message": "Custos ne reconnaît plus le jeton"
+    },
+    "rejected": {
+      "message": "Custos a refusé la saisie : {message}"
+    },
+    "rate_limited": {
+      "message": "Trop de requêtes, réessayez dans {seconds} s"
+    },
+    "uncertain": {
+      "message": "Custos n'a pas confirmé la saisie. Vérifiez dans Custos avant de recommencer, pour éviter un doublon."
+    },
+    "cannot_connect": {
+      "message": "Custos est injoignable, rien n'a été enregistré"
+    },
+    "unexpected": {
+      "message": "Réponse inattendue de Custos : {message}"
+    },
+    "wrong_category": {
+      "message": "Le champ {field} est réservé à la catégorie {category}"
+    },
+    "quantity_missing": {
+      "message": "Indiquez aussi le champ {field}"
+    },
+    "amount_missing": {
+      "message": "Indiquez le montant, ou la quantité et le prix unitaire"
+    },
+    "mileage_lower": {
+      "message": "{mileage} km est inférieur au kilométrage actuel ({current} km)"
+    },
+    "schedule_unknown": {
+      "message": "Échéance introuvable. Échéances du véhicule : {names}"
+    },
+    "schedule_ambiguous": {
+      "message": "Plusieurs échéances portent ce nom. Utilisez l'identifiant : {ids}"
     }
   }
 }

@@ -4,7 +4,7 @@
 
 Intégration Home Assistant pour [Custos](https://github.com/eskiiom), le suivi des dépenses de véhicules. Elle crée un appareil par véhicule, avec ses coûts, son énergie et ses échéances.
 
-> **Version 0.1 : lecture seule.** Rien n'est écrit dans Custos. La saisie depuis Home Assistant et le suivi automatique des recharges viendront ensuite (voir [PLAN.md](PLAN.md)).
+Elle permet aussi de saisir dans Custos (dépense, kilométrage, échéance faite) et de réagir aussitôt à ce qui s'y passe. Le suivi automatique des recharges viendra ensuite (voir [PLAN.md](PLAN.md)).
 
 ## Installation
 
@@ -16,7 +16,7 @@ Il faut Home Assistant 2026.10 ou plus récent.
 
 ## Configuration
 
-1. Dans Custos, ouvrez Profil → **Assistant IA** et créez un jeton. La portée « lecture seule » suffit.
+1. Dans Custos, ouvrez Profil → **Assistant IA** et créez un jeton. La portée « lecture seule » suffit pour consulter ; prenez « lecture + saisie » pour utiliser les actions.
 2. Dans Home Assistant : Paramètres → Appareils et services → Ajouter une intégration → **Custos**.
 3. Indiquez l'adresse de Custos, le jeton et, si vous le souhaitez, une adresse de secours. L'adresse principale est essayée en premier à chaque lecture : mettez-y l'adresse locale, et l'adresse publique en secours.
 4. Choisissez les véhicules à suivre.
@@ -45,6 +45,35 @@ Les droits de Custos s'appliquent : un véhicule partagé sans les montants n'a 
 - Les échéances sont celles créées dans Custos. Le contrôle technique calculé automatiquement, les fins d'assurance ou d'abonnement et les validités ne sont pas fournis par l'API : ils n'apparaissent pas.
 - Après un changement de droits de partage, rechargez l'intégration.
 
+## Actions
+
+Rien n'est écrit dans Custos sans l'appel d'une de ces actions.
+
+| Action | Effet |
+|---|---|
+| `custos.add_expense` | Ajoute une dépense. Avec un volume ou une énergie, le prix unitaire (ou le montant) manquant est calculé |
+| `custos.update_mileage` | Met à jour le kilométrage. Une valeur plus basse est refusée, sauf avec `allow_lower` |
+| `custos.mark_schedule_done` | Marque une échéance comme faite, d'après son nom ou son identifiant |
+
+```yaml
+action: custos.add_expense
+data:
+  device_id: VOTRE_VEHICULE
+  category: recharge
+  energy: 9.4
+  price_per_kwh: 0.1812
+```
+
+Si Custos ne confirme pas une saisie, l'action échoue et n'est pas renvoyée : vérifiez dans Custos avant de recommencer, pour éviter un doublon.
+
+## Événements en temps réel (facultatif)
+
+1. Ouvrez les options de l'intégration et copiez l'une des adresses affichées.
+2. Dans Custos, ouvrez Profil → **API et webhooks**, créez un webhook avec cette adresse et choisissez les événements.
+3. Collez le secret affiché par Custos dans les options de l'intégration.
+
+Chaque véhicule reçoit une entité **Activité** : dépense ajoutée, kilométrage mis à jour, échéance proche ou en retard. Les capteurs sont relus à chaque événement. Les envois mal signés ou vieux de plus de cinq minutes sont refusés.
+
 ## Tableau de bord
 
 Un exemple prêt à adapter se trouve dans [examples/dashboard.yaml](examples/dashboard.yaml).
@@ -55,7 +84,7 @@ Un exemple prêt à adapter se trouve dans [examples/dashboard.yaml](examples/da
 
 Home Assistant integration for Custos, a vehicle expense tracker. It creates one device per vehicle with its costs, energy and maintenance schedules.
 
-> **Version 0.1 is read-only.** Nothing is written to Custos.
+It can also record data in Custos and react to its events.
 
 **Requirements:** Home Assistant 2026.10 or later.
 
@@ -63,10 +92,14 @@ Home Assistant integration for Custos, a vehicle expense tracker. It creates one
 
 **Set up:**
 
-1. In Custos, open Profile → **AI assistant** and create a token. The read-only scope is enough.
+1. In Custos, open Profile → **AI assistant** and create a token. The read-only scope is enough to view data; use the read and write scope for the actions.
 2. In Home Assistant, go to Settings → Devices & services → Add integration → **Custos**.
 3. Enter the address, the token and an optional fallback address. The main address is tried first at each update, so use the local one there.
 4. Select the vehicles to follow. Add the integration again for each extra Custos account.
+
+**Actions:** `custos.add_expense`, `custos.update_mileage` (refuses a lower value unless `allow_lower` is set) and `custos.mark_schedule_done`. Nothing is written to Custos unless you call one of them. If Custos does not confirm an entry, the action fails and is not sent again: check in Custos first, to avoid a duplicate.
+
+**Real-time events (optional):** open the integration options and copy one of the addresses shown. In Custos, go to Profile → **API and webhooks**, create a webhook with it, then paste its secret into the options. Each vehicle gets an **Activity** event entity, and sensors are refreshed on every event.
 
 **Good to know:**
 

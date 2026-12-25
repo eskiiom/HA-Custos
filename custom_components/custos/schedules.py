@@ -49,6 +49,7 @@ LABELS = {
 class Schedule:
     """Prochaine occurrence d'une échéance."""
 
+    id: str | None
     label: str
     status: str
     due_date: date | None
@@ -60,6 +61,7 @@ class Schedule:
     def as_dict(self) -> dict[str, Any]:
         """Forme lisible dans les attributs d'une entité."""
         return {
+            "id": self.id,
             "label": self.label,
             "status": self.status,
             "due_date": self.due_date.isoformat() if self.due_date else None,
@@ -114,9 +116,26 @@ def _compute(
         days_left / 30 if days_left is not None else float("inf"),
         km_left / 1000 if km_left is not None else float("inf"),
     )
+    return Schedule(
+        raw.get("id"),
+        _label(raw, labels),
+        status,
+        due_date,
+        due_km,
+        days_left,
+        km_left,
+        urgency,
+    )
+
+
+def _label(raw: dict[str, Any], labels: dict[str, str]) -> str:
     kind = raw.get("type", "custom")
-    label = (raw.get("libelle") or "").strip() or labels.get(kind, kind)
-    return Schedule(label, status, due_date, due_km, days_left, km_left, urgency)
+    return (raw.get("libelle") or "").strip() or labels.get(kind, kind)
+
+
+def schedule_names(raw: dict[str, Any]) -> list[str]:
+    """Noms acceptés pour désigner une échéance, en français puis en anglais."""
+    return [_label(raw, LABELS["fr"]), _label(raw, LABELS["en"])]
 
 
 def compute_schedules(

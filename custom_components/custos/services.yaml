@@ -1,0 +1,154 @@
+add_expense:
+  fields:
+    device_id:
+      required: true
+      selector:
+        device:
+          integration: custos
+    category:
+      required: true
+      example: carburant
+      selector:
+        select:
+          translation_key: category
+          options:
+            - carburant
+            - recharge
+            - revision
+            - ct
+            - pneus
+            - freins_usure
+            - reparation
+            - sinistre
+            - administratif
+            - accessoires
+            - lavage
+            - stationnement_peages
+            - amendes
+            - custom
+    amount:
+      example: 62.4
+      selector:
+        number:
+          min: 0
+          max: 9999999
+          step: 0.01
+          mode: box
+    date:
+      example: "2026-12-24"
+      selector:
+        date:
+    mileage:
+      example: 50000
+      selector:
+        number:
+          min: 0
+          max: 9999999
+          unit_of_measurement: km
+          mode: box
+    place:
+      selector:
+        text:
+    note:
+      selector:
+        text:
+          multiline: true
+    work:
+      selector:
+        boolean:
+    fuel:
+      collapsed: true
+      fields:
+        volume:
+          example: 38.5
+          selector:
+            number:
+              min: 0
+              max: 999
+              step: 0.001
+              unit_of_measurement: L
+              mode: box
+        price_per_liter:
+          example: 1.789
+          selector:
+            number:
+              min: 0
+              max: 100000
+              step: any
+              mode: box
+        full_tank:
+          selector:
+            boolean:
+    charge:
+      collapsed: true
+      fields:
+        energy:
+          example: 9.4
+          selector:
+            number:
+              min: 0
+              max: 9999
+              step: 0.001
+              unit_of_measurement: kWh
+              mode: box
+        price_per_kwh:
+          example: 0.1812
+          selector:
+            number:
+              min: 0
+              max: 100000
+              step: any
+              mode: box
+        charging_place:
+          selector:
+            select:
+              translation_key: charging_place
+              options:
+                - domicile
+                - publique
+
+update_mileage:
+  fields:
+    device_id:
+      required: true
+      selector:
+        device:
+          integration: custos
+    mileage:
+      required: true
+      example: 50000
+      selector:
+        number:
+          min: 0
+          max: 9999999
+          unit_of_measurement: km
+          mode: box
+    allow_lower:
+      default: false
+      selector:
+        boolean:
+
+mark_schedule_done:
+  fields:
+    device_id:
+      required: true
+      selector:
+        device:
+          integration: custos
+    schedule:
+      required: true
+      example: Vidange
+      selector:
+        text:
+    date:
+      example: "2026-12-24"
+      selector:
+        date:
+    mileage:
+      example: 50000
+      selector:
+        number:
+          min: 0
+          max: 9999999
+          unit_of_measurement: km
+          mode: box

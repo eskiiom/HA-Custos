@@ -5,14 +5,15 @@ from __future__ import annotations
 from typing import Any
 
 from homeassistant.components.diagnostics import async_redact_data
-from homeassistant.const import CONF_TOKEN, CONF_URL
+from homeassistant.const import CONF_TOKEN, CONF_URL, CONF_WEBHOOK_ID
 from homeassistant.core import HomeAssistant
 
-from .const import CONF_FALLBACK_URL, CONF_VEHICLES
+from .const import CONF_FALLBACK_URL, CONF_VEHICLES, CONF_WEBHOOK_SECRET
 from .coordinator import CustosConfigEntry
 
 TO_REDACT = {
     CONF_TOKEN, CONF_URL, CONF_FALLBACK_URL, CONF_VEHICLES,
+    CONF_WEBHOOK_ID, CONF_WEBHOOK_SECRET,
     "id", "ownerId", "immat", "vin", "photoUrl", "label",
     "dateAchat", "dateRevente", "prixAchat", "prixCatalogue", "prixRevente",
     "byComposante", "precedent", "totalPeriode", "coutParKm", "rembourse",

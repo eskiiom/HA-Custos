@@ -27,6 +27,22 @@ class CustosConnectionError(CustosError):
     """Custos est injoignable."""
 
 
+class CustosUnreachableError(CustosConnectionError):
+    """Connexion impossible : la requête n'est pas partie."""
+
+
+class CustosServerError(CustosError):
+    """Erreur interne de Custos."""
+
+
+class CustosUncertainError(CustosError):
+    """Saisie envoyée, sans savoir si Custos l'a enregistrée."""
+
+
+class CustosRejectedError(CustosError):
+    """Saisie refusée ; le message vient de Custos."""
+
+
 class CustosAuthError(CustosError):
     """Jeton inconnu ou révoqué."""
 
@@ -62,7 +78,7 @@ def normalize_url(raw: str) -> str:
 
 
 class CustosClient:
-    """Lecture de l'API. Essaie les adresses dans l'ordre et garde celle qui répond."""
+    """Client de l'API. Essaie les adresses dans l'ordre et garde celle qui répond."""
 
     def __init__(
         self, session: aiohttp.ClientSession, urls: list[str], token: str
@@ -87,26 +103,45 @@ class CustosClient:
 
     async def get(self, path: str, params: Mapping[str, str] | None = None) -> Any:
         """GET sur /api/v1. Passe à l'adresse suivante seulement en cas de coupure."""
+        return await self._try_urls(CustosConnectionError, "GET", path, params=params)
+
+    async def send(self, method: str, path: str, body: Mapping[str, Any]) -> Any:
+        """Écriture sur /api/v1.
+
+        L'adresse suivante n'est essayée que si la requête n'est pas partie : une
+        réponse perdue peut cacher une saisie enregistrée, à ne pas envoyer deux fois.
+        """
+        try:
+            return await self._try_urls(CustosUnreachableError, method, path, json=body)
+        except CustosUnreachableError:
+            raise
+        except (CustosConnectionError, CustosServerError) as err:
+            raise CustosUncertainError(str(err)) from err
+
+    async def _try_urls(
+        self, retry_on: type[CustosError], method: str, path: str, **kwargs: Any
+    ) -> Any:
         order = [
             self._active,
             *(i for i in range(len(self._urls)) if i != self._active),
         ]
-        error = CustosConnectionError("No address")
+        error: CustosError = CustosConnectionError("No address")
         for index in order:
             try:
-                result = await self._get(self._urls[index], path, params)
-            except CustosConnectionError as err:
+                result = await self._request(method, self._urls[index], path, **kwargs)
+            except retry_on as err:
                 error = err
                 continue
             self._active = index
             return result
         raise error
 
-    async def _get(self, base: str, path: str, params: Mapping[str, str] | None) -> Any:
+    async def _request(self, method: str, base: str, path: str, **kwargs: Any) -> Any:
         try:
-            async with self._session.get(
+            async with self._session.request(
+                method,
                 f"{base}/api/v1{path}",
-                params=params,
+                **kwargs,
                 headers=self._headers,
                 timeout=TIMEOUT,
                 # Le jeton ne doit pas suivre une redirection vers un autre hôte
@@ -116,16 +151,23 @@ class CustosClient:
                 if status == HTTPStatus.UNAUTHORIZED:
                     raise CustosAuthError("Unknown or revoked token")
                 if status == HTTPStatus.FORBIDDEN:
-                    raise CustosForbiddenError("Access denied")
+                    raise CustosForbiddenError(await _message(response))
                 if status == HTTPStatus.NOT_FOUND:
-                    raise CustosNotFoundError(path)
+                    raise CustosNotFoundError(await _message(response))
                 if status == HTTPStatus.TOO_MANY_REQUESTS:
                     raise CustosRateLimitError(_retry_after(response.headers))
                 if status in UNAVAILABLE:
                     raise CustosConnectionError(f"HTTP {status}")
-                if status != HTTPStatus.OK:
+                if status >= HTTPStatus.INTERNAL_SERVER_ERROR:
+                    raise CustosServerError(f"HTTP {status}")
+                if status in (HTTPStatus.BAD_REQUEST, HTTPStatus.CONFLICT):
+                    raise CustosRejectedError(await _message(response))
+                if status not in (HTTPStatus.OK, HTTPStatus.CREATED):
                     raise CustosError(f"Unexpected HTTP status {status}")
                 return await response.json()
+        except (aiohttp.ClientConnectorError, aiohttp.ConnectionTimeoutError) as err:
+            # En premier : une erreur de certificat est aussi une ValueError
+            raise CustosUnreachableError(type(err).__name__) from err
         except (aiohttp.ContentTypeError, ValueError) as err:
             raise CustosError("The address does not answer like Custos") from err
         except (aiohttp.ClientError, TimeoutError) as err:
@@ -156,6 +198,29 @@ class CustosClient:
         )
         total = result["total"]
         return None if total.get("masked") else float(total["montant"])
+
+    async def add_expense(self, expense: Mapping[str, Any]) -> dict[str, Any]:
+        """Ajoute une dépense."""
+        return await self.send("POST", "/expenses", expense)
+
+    async def update_mileage(self, vehicle_id: str, mileage: int) -> None:
+        """Remplace le kilométrage actuel."""
+        await self.send("PATCH", f"/vehicles/{vehicle_id}/km", {"km": mileage})
+
+    async def mark_schedule_done(
+        self, vehicle_id: str, schedule_id: str, event: Mapping[str, Any]
+    ) -> None:
+        """Enregistre la réalisation d'une échéance."""
+        path = f"/vehicles/{vehicle_id}/schedules/{schedule_id}/done"
+        await self.send("POST", path, event)
+
+
+async def _message(response: aiohttp.ClientResponse) -> str:
+    """Motif du refus, donné par Custos."""
+    try:
+        return str((await response.json())["error"])[:300]
+    except aiohttp.ContentTypeError, ValueError, KeyError, TypeError:
+        return f"HTTP {response.status}"
 
 
 def _retry_after(headers: Mapping[str, str]) -> int:
