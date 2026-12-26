@@ -16,7 +16,7 @@ Il faut Home Assistant 2026.10 ou plus récent.
 
 ## Configuration
 
-1. Dans Custos, ouvrez Profil → **Assistant IA** et créez un jeton. La portée « lecture seule » suffit pour consulter ; prenez « lecture + saisie » pour utiliser les actions.
+1. Dans Custos, ouvrez Profil → **Connexions** → **Jetons d'accès** et créez un jeton. La portée « lecture seule » suffit pour consulter ; prenez « lecture + saisie » pour utiliser les actions.
 2. Dans Home Assistant : Paramètres → Appareils et services → Ajouter une intégration → **Custos**.
 3. Indiquez l'adresse de Custos, le jeton et, si vous le souhaitez, une adresse de secours. L'adresse principale est essayée en premier à chaque lecture : mettez-y l'adresse locale, et l'adresse publique en secours.
 4. Choisissez les véhicules à suivre.
@@ -89,7 +89,7 @@ Avec la validation, une demande apparaît dans Paramètres → Réparations à l
 ## Événements en temps réel (facultatif)
 
 1. Ouvrez les options de l'intégration et copiez l'une des adresses affichées.
-2. Dans Custos, ouvrez Profil → **API et webhooks**, créez un webhook avec cette adresse et choisissez les événements.
+2. Dans Custos, ouvrez Profil → **Connexions** → **Webhooks**, créez un webhook avec cette adresse et choisissez les événements.
 3. Collez le secret affiché par Custos dans les options de l'intégration.
 
 Chaque véhicule reçoit une entité **Activité** : dépense ajoutée, kilométrage mis à jour, échéance proche ou en retard. Les capteurs sont relus à chaque événement. Les envois mal signés ou vieux de plus de cinq minutes sont refusés.
@@ -112,7 +112,7 @@ It can also record data in Custos and react to its events.
 
 **Set up:**
 
-1. In Custos, open Profile → **AI assistant** and create a token. The read-only scope is enough to view data; use the read and write scope for the actions.
+1. In Custos, open Profile → **Connections** → **Access tokens** and create a token. The read-only scope is enough to view data; use the read and write scope for the actions.
 2. In Home Assistant, go to Settings → Devices & services → Add integration → **Custos**.
 3. Enter the address, the token and an optional fallback address. The main address is tried first at each update, so use the local one there.
 4. Select the vehicles to follow. Add the integration again for each extra Custos account.
@@ -121,7 +121,7 @@ It can also record data in Custos and react to its events.
 
 **Home charging (optional):** in the integration options, open **Home charging** and pick the energy meter of the plug or wall box. By default the module records one "Charging" expense per month and per vehicle; per week or per charge is also possible. The rate can be fixed, peak / off-peak or read from an entity. Expenses are sent after your review in Settings → Repairs, or automatically. Only consumption after activation is counted, so stop entering these charges by hand. If an answer from Custos is lost, the module looks for the expense there before sending it again.
 
-**Real-time events (optional):** open the integration options and copy one of the addresses shown. In Custos, go to Profile → **API and webhooks**, create a webhook with it, then paste its secret into the options. Each vehicle gets an **Activity** event entity, and sensors are refreshed on every event.
+**Real-time events (optional):** open the integration options and copy one of the addresses shown. In Custos, go to Profile → **Connections** → **Webhooks**, create a webhook with it, then paste its secret into the options. Each vehicle gets an **Activity** event entity, and sensors are refreshed on every event.
 
 **Good to know:**
 

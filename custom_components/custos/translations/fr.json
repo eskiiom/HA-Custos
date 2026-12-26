@@ -3,7 +3,7 @@
     "step": {
       "user": {
         "title": "Connexion à Custos",
-        "description": "Créez un jeton personnel dans Custos : Profil → Assistant IA. La portée « lecture seule » suffit pour consulter ; choisissez « lecture + saisie » pour utiliser les actions.",
+        "description": "Créez un jeton personnel dans Custos : Profil → Connexions → Jetons d'accès. La portée « lecture seule » suffit pour consulter ; choisissez « lecture + saisie » pour utiliser les actions.",
         "data": {
           "url": "Adresse de Custos",
           "fallback_url": "Adresse de secours (facultatif)",
@@ -25,7 +25,7 @@
       },
       "reauth_confirm": {
         "title": "Jeton refusé",
-        "description": "Custos ne reconnaît plus le jeton. Créez-en un nouveau dans Profil → Assistant IA.",
+        "description": "Custos ne reconnaît plus le jeton. Créez-en un nouveau dans Profil → Connexions → Jetons d'accès.",
         "data": {
           "token": "Jeton personnel"
         }
@@ -82,7 +82,7 @@
           "vehicles": "Décocher un véhicule supprime son appareil et ses entités.",
           "webhook_secret": "Commence par whsec_. Videz ce champ pour ne plus recevoir les événements."
         },
-        "description": "Pour être prévenu tout de suite des changements, créez un webhook dans Custos (Profil → API et webhooks) avec l'une de ces adresses, puis collez ici le secret affiché :\n\n{urls}"
+        "description": "Pour être prévenu tout de suite des changements, créez un webhook dans Custos (Profil → Connexions → Webhooks) avec l'une de ces adresses, puis collez ici le secret affiché :\n\n{urls}"
       },
       "charging": {
         "title": "Recharges à domicile",
