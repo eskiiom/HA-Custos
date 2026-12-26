@@ -3,7 +3,7 @@
     "step": {
       "user": {
         "title": "Connect to Custos",
-        "description": "Create a personal token in Custos: Profile → AI assistant. The read-only scope is enough to view data; choose the read and write scope to use the actions.",
+        "description": "Create a personal token in Custos: Profile → Connections → Access tokens. The read-only scope is enough to view data; choose the read and write scope to use the actions.",
         "data": {
           "url": "Custos address",
           "fallback_url": "Fallback address (optional)",
@@ -25,7 +25,7 @@
       },
       "reauth_confirm": {
         "title": "Token rejected",
-        "description": "Custos no longer accepts the token. Create a new one in Profile → AI assistant.",
+        "description": "Custos no longer accepts the token. Create a new one in Profile → Connections → Access tokens.",
         "data": {
           "token": "Personal token"
         }
@@ -82,7 +82,7 @@
           "vehicles": "Unselecting a vehicle removes its device and entities.",
           "webhook_secret": "Starts with whsec_. Clear this field to stop receiving events."
         },
-        "description": "To be notified of changes right away, create a webhook in Custos (Profile → API and webhooks) with one of these addresses, then paste the secret it shows here:\n\n{urls}"
+        "description": "To be notified of changes right away, create a webhook in Custos (Profile → Connections → Webhooks) with one of these addresses, then paste the secret it shows here:\n\n{urls}"
       },
       "charging": {
         "title": "Home charging",
